@@ -1,9 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 
+import { FeatureShowcaseSection } from "@/components/feature-showcase-section";
 import { HeroSection } from "@/components/hero-section";
 import { HowItWorksSection } from "@/components/how-it-works-section";
 import { SiteHeader } from "@/components/site-header";
-import { WhySwitcher } from "@/components/why-switcher-section";
 import { AnimatedButton } from "@/components/ui/animated-button";
 import { CtaButtons } from "@/components/ui/cta-buttons";
 import { TestimonialsColumn } from "@/components/ui/testimonials-columns-1";
@@ -183,26 +184,6 @@ function LogoMarquee() {
             <LogoGroup hidden />
           </div>
         </div>
-      </div>
-    </section>
-  );
-}
-
-function WhySplitShireSection() {
-  return (
-    <section
-      id="why-splitshire"
-      className="content-section switcher-section"
-      aria-labelledby="why-heading"
-    >
-      <div className="container-shell">
-        <SectionHeader
-          eyebrow="Why SplitShire"
-          title="Why 3,500 Architects and Interior Designers Switched to SplitShire"
-          headingId="why-heading"
-          align="center"
-        />
-        <WhySwitcher />
       </div>
     </section>
   );
@@ -421,9 +402,18 @@ function SiteFooter() {
     <footer className="site-footer">
       <div className="container-shell footer-inner">
         <div className="footer-brand">
-          <Link href="/" className="footer-brand-link focus-ring">
-            <span className="footer-brand-mark" aria-hidden="true" />
-            <span>SplitShire</span>
+          <Link
+            href="/"
+            className="footer-brand-link focus-ring"
+            aria-label="Nolli home"
+          >
+            <Image
+              src="/logo-white.png"
+              alt="Nolli"
+              width={2027}
+              height={776}
+              className="footer-logo"
+            />
           </Link>
           <p>
             AI rendering for architects and interior designers who need faster
@@ -449,7 +439,7 @@ function SiteFooter() {
         </nav>
 
         <div className="footer-bottom">
-          <p>© 2026 SplitShire. All rights reserved.</p>
+          <p>© 2026 Nolli. All rights reserved.</p>
           <p>Built for fast architectural visualization workflows.</p>
         </div>
       </div>
@@ -465,8 +455,8 @@ export default function Home() {
         <HeroSection />
         <LogoMarquee />
         <HowItWorksSection />
-        <WhySplitShireSection />
-        <GalleryStylesSection />
+        <FeatureShowcaseSection />
+        {/* <GalleryStylesSection /> */}
         <TestimonialsSection />
         <PricingSection />
         <FinalCTASection />

@@ -1,15 +1,33 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useLenis } from "lenis/react";
+import { useRef, useState } from "react";
 
 import { AnimatedButton } from "@/components/ui/animated-button";
 
 const navigation = [
   { label: "How it works", href: "#how-it-works" },
-  { label: "Why SplitShire", href: "#why-splitshire" },
+  { label: "Features", href: "#features" },
   { label: "Gallery styles", href: "#gallery-styles" },
   { label: "Testimonials", href: "#testimonials" },
   { label: "Pricing", href: "#pricing" },
 ];
+
+/** Nav item with a two-layer text roll-up on hover. */
+function NavLink({ label, href }: { label: string; href: string }) {
+  return (
+    <a href={href} className="nav-link focus-ring">
+      <span className="nav-link-inner">
+        <span className="nav-link-text">{label}</span>
+        <span className="nav-link-text" aria-hidden="true">
+          {label}
+        </span>
+      </span>
+    </a>
+  );
+}
 
 function Wordmark() {
   return (
@@ -58,8 +76,26 @@ function MenuIcon({ open = false }: { open?: boolean }) {
 }
 
 export function SiteHeader() {
+  const [hidden, setHidden] = useState(false);
+  const lastScroll = useRef(0);
+
+  // Hide on scroll down, reveal on scroll up. Driven by Lenis so it stays in
+  // sync with the smooth-scroll position rather than the native scrollY.
+  useLenis(({ scroll }) => {
+    const diff = scroll - lastScroll.current;
+    lastScroll.current = scroll;
+
+    if (scroll < 80) {
+      setHidden(false);
+    } else if (diff > 4) {
+      setHidden(true);
+    } else if (diff < -4) {
+      setHidden(false);
+    }
+  });
+
   return (
-    <header className="site-header">
+    <header className={`site-header${hidden ? " site-header-hidden" : ""}`}>
       <a href="#main-content" className="skip-link focus-ring">
         Skip to content
       </a>
@@ -69,18 +105,12 @@ export function SiteHeader() {
 
         <nav aria-label="Primary navigation" className="desktop-nav">
           {navigation.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              className="nav-link focus-ring"
-            >
-              {item.label}
-            </a>
+            <NavLink key={item.label} label={item.label} href={item.href} />
           ))}
         </nav>
 
         <div className="desktop-actions">
-          <AnimatedButton href="/sign-in" variant="ghost" size="default">
+          <AnimatedButton href="/sign-in" variant="outline" size="default">
             Sign in
           </AnimatedButton>
           <AnimatedButton href="/start-free" variant="primary" size="default">

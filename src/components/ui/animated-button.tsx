@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -20,10 +20,10 @@ const VARIANT_CLASS = {
 } as const;
 
 /**
- * Interactive button with a two-layer text roll-up on hover: the visible
- * label slides up and out while an identical copy rises from below into
- * place, then reverses when the pointer leaves. In-page anchors (href
- * starting with "#") render a plain <a>; everything else uses next/link.
+ * Interactive button with a shiny glow that tracks the cursor: while
+ * hovered, a soft highlight sits under the pointer and follows it across
+ * the surface. In-page anchors (href starting with "#") render a plain
+ * <a>; everything else uses next/link.
  */
 export function AnimatedButton({
   href,
@@ -33,31 +33,43 @@ export function AnimatedButton({
   className,
 }: AnimatedButtonProps) {
   const classes = cn(
-    "button button-animated focus-ring",
+    "button button-shine focus-ring",
     VARIANT_CLASS[variant],
     size === "large" && "button-large",
     className,
   );
 
+  // Track the pointer position as CSS variables so the glow follows it.
+  const handleMove = (event: MouseEvent<HTMLElement>) => {
+    const el = event.currentTarget;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty(
+      "--shine-x",
+      `${((event.clientX - rect.left) / rect.width) * 100}%`,
+    );
+    el.style.setProperty(
+      "--shine-y",
+      `${((event.clientY - rect.top) / rect.height) * 100}%`,
+    );
+  };
+
   const label = (
-    <span className="button-label">
-      <span className="button-label-text">{children}</span>
-      <span className="button-label-text" aria-hidden="true">
-        {children}
-      </span>
-    </span>
+    <>
+      <span className="button-label">{children}</span>
+      <span className="button-shine-glow" aria-hidden="true" />
+    </>
   );
 
   if (href.startsWith("#")) {
     return (
-      <a href={href} className={classes}>
+      <a href={href} className={classes} onMouseMove={handleMove}>
         {label}
       </a>
     );
   }
 
   return (
-    <Link href={href} className={classes}>
+    <Link href={href} className={classes} onMouseMove={handleMove}>
       {label}
     </Link>
   );

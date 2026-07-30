@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import {
   AnimatePresence,
   motion,
@@ -39,41 +39,89 @@ function UploadCloudIcon() {
   );
 }
 
-/* Step 1 — a sketch thumbnail drops into an upload dropzone, on a loop. */
+function CrossIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M4 4l8 8M12 4l-8 8"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/* Step 1 — interactive: press Upload, the sketch drops into the dropzone,
+   then the visual swaps to the uploaded image with a remove (×) button. */
 function UploadVisual() {
   const shouldReduceMotion = useReducedMotion();
+  const [phase, setPhase] = useState<"idle" | "uploading" | "done">("idle");
+
+  const startUpload = () => {
+    if (phase !== "idle") return;
+    setPhase(shouldReduceMotion ? "done" : "uploading");
+  };
 
   return (
     <div className="hiw-visual hiw-upload">
-      <div className="hiw-dropzone">
-        <span className="hiw-dropzone-icon">
-          <UploadCloudIcon />
-        </span>
-        <p className="hiw-dropzone-title">Drop your sketch</p>
-        <p className="hiw-dropzone-sub">PNG · JPG · SketchUp export</p>
-        <span className="hiw-upload-btn">Upload</span>
-      </div>
-
-      {!shouldReduceMotion && (
+      {phase === "done" ? (
         <motion.div
-          className="hiw-upload-file"
-          initial={false}
-          animate={{
-            top: ["12%", "12%", "50%", "50%", "12%"],
-            scale: [0.92, 0.92, 0.34, 0.34, 0.92],
-            opacity: [0, 1, 1, 0, 0],
-            rotate: [-7, -7, 0, 0, -7],
-          }}
-          transition={{
-            duration: 3.6,
-            times: [0, 0.2, 0.62, 0.74, 1],
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
+          className="hiw-uploaded"
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/step-1.png" alt="" draggable={false} />
+          <img src="/step-1.png" alt="Uploaded sketch" draggable={false} />
+          <button
+            type="button"
+            className="hiw-remove focus-ring"
+            onClick={() => setPhase("idle")}
+            aria-label="Remove sketch"
+          >
+            <CrossIcon />
+          </button>
         </motion.div>
+      ) : (
+        <>
+          <div className="hiw-dropzone">
+            <span className="hiw-dropzone-icon">
+              <UploadCloudIcon />
+            </span>
+            <p className="hiw-dropzone-title">Drop your sketch</p>
+            <p className="hiw-dropzone-sub">PNG · JPG · SketchUp export</p>
+            <button
+              type="button"
+              className="hiw-upload-btn focus-ring"
+              onClick={startUpload}
+            >
+              Upload
+            </button>
+          </div>
+
+          {phase === "uploading" && (
+            <motion.div
+              className="hiw-upload-file"
+              initial={{ top: "-16%", scale: 0.92, opacity: 0, rotate: -8 }}
+              animate={{
+                top: ["-16%", "16%", "50%"],
+                scale: [0.92, 0.92, 0.4],
+                opacity: [0, 1, 1],
+                rotate: [-8, -6, 0],
+              }}
+              transition={{
+                duration: 1.1,
+                times: [0, 0.45, 1],
+                ease: "easeInOut",
+              }}
+              onAnimationComplete={() => setPhase("done")}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/step-1.png" alt="" draggable={false} />
+            </motion.div>
+          )}
+        </>
       )}
     </div>
   );
@@ -221,29 +269,37 @@ function ResultVisual() {
 
 const STEPS = [
   {
-    number: "01",
-    title: "Upload your sketch",
+    key: "upload",
+    title: "Upload what you have",
     description:
-      "Start with a sketch, 3D model view, site photo, or SketchUp screenshot. Nolli keeps the source idea visible while preparing it for a polished render.",
+      "Drop in a sketch, 3D model view, site photo, or SketchUp export — Nolli keeps your source idea intact for a polished render.",
     Visual: UploadVisual,
   },
   {
-    number: "02",
-    title: "Pick your style",
+    key: "style",
+    title: "Direct the style",
     description:
-      "Choose a built-in gallery style or add a prompt for mood, material, lighting, and camera direction so the output matches the client brief.",
+      "Choose a built-in gallery style or add a prompt for mood, material, lighting, and camera so the output matches the client brief exactly.",
     Visual: StyleVisual,
   },
   {
-    number: "03",
+    key: "impress",
     title: "Impress your client",
     description:
-      "Generate presentation-ready renders in seconds, compare the strongest options, and share client-friendly visuals without slowing the design process.",
+      "Generate presentation-ready renders in seconds, compare the strongest options, and share client-friendly visuals without slowing the design.",
     Visual: ResultVisual,
   },
 ] as const;
 
 export function HowItWorksSection() {
+  // Track the pointer within a column so the hover glow follows the cursor.
+  const handleMove = (event: MouseEvent<HTMLElement>) => {
+    const el = event.currentTarget;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+    el.style.setProperty("--my", `${event.clientY - rect.top}px`);
+  };
+
   return (
     <section
       id="how-it-works"
@@ -251,16 +307,17 @@ export function HowItWorksSection() {
       aria-labelledby="how-heading"
     >
       <div className="container-shell">
-        <div className="section-header">
+        <div className="section-header section-header-center">
           <p className="section-kicker">How it works</p>
           <h2 id="how-heading">From source material to finished visuals.</h2>
         </div>
 
-        <div className="how-grid">
-          {STEPS.map(({ number, title, description, Visual }, index) => (
+        <div className="how-panel">
+          {STEPS.map(({ key, title, description, Visual }, index) => (
             <motion.article
-              className="how-card"
-              key={number}
+              className="how-col"
+              key={key}
+              onMouseMove={handleMove}
               initial={{ opacity: 0, y: 26 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
@@ -270,13 +327,12 @@ export function HowItWorksSection() {
                 ease: [0.22, 1, 0.36, 1],
               }}
             >
-              <div className="how-card-media">
+              <div className="how-col-media">
                 <AnimatePresence>
                   <Visual />
                 </AnimatePresence>
               </div>
-              <div className="how-card-body">
-                <span className="step-number">{number}</span>
+              <div className="how-col-body">
                 <h3>{title}</h3>
                 <p>{description}</p>
               </div>

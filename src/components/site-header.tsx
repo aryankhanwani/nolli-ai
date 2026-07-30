@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { AnimatedButton } from "@/components/ui/animated-button";
+
 const navigation = [
   { label: "How it works", href: "#how-it-works" },
   { label: "Why SplitShire", href: "#why-splitshire" },
@@ -25,25 +27,6 @@ function Wordmark() {
         priority
       />
     </Link>
-  );
-}
-
-function ArrowIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 16 16"
-      className="button-arrow"
-      fill="none"
-    >
-      <path
-        d="M3.5 8h9m-3-3 3 3-3 3"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }
 
@@ -97,16 +80,12 @@ export function SiteHeader() {
         </nav>
 
         <div className="desktop-actions">
-          <Link href="/sign-in" className="button button-ghost focus-ring">
+          <AnimatedButton href="/sign-in" variant="ghost" size="default">
             Sign in
-          </Link>
-          <Link
-            href="/start-free"
-            className="button button-primary focus-ring"
-          >
+          </AnimatedButton>
+          <AnimatedButton href="/start-free" variant="primary" size="default">
             Start free trial
-            <ArrowIcon />
-          </Link>
+          </AnimatedButton>
         </div>
 
         <details className="mobile-details">
@@ -129,18 +108,12 @@ export function SiteHeader() {
               ))}
             </nav>
             <div className="mobile-actions">
-              <Link
-                href="/sign-in"
-                className="button button-outline focus-ring"
-              >
+              <AnimatedButton href="/sign-in" variant="outline" size="default">
                 Sign in
-              </Link>
-              <Link
-                href="/start-free"
-                className="button button-primary focus-ring"
-              >
+              </AnimatedButton>
+              <AnimatedButton href="/start-free" variant="primary" size="default">
                 Start free
-              </Link>
+              </AnimatedButton>
             </div>
           </div>
         </details>

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Stack_Sans_Headline } from "next/font/google";
 import "./styles.css";
 
+import { SmoothScroll } from "@/components/smooth-scroll";
+
 const stackHeadline = Stack_Sans_Headline({
   variable: "--font-stack-headline",
   subsets: ["latin"],
@@ -24,7 +26,9 @@ export default function RootLayout({
       lang="en"
       className={`${stackHeadline.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <SmoothScroll>{children}</SmoothScroll>
+      </body>
     </html>
   );
 }

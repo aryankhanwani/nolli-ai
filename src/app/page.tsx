@@ -1,9 +1,11 @@
-import Image from "next/image";
 import Link from "next/link";
 
 import { HeroSection } from "@/components/hero-section";
+import { HowItWorksSection } from "@/components/how-it-works-section";
 import { SiteHeader } from "@/components/site-header";
 import { WhySwitcher } from "@/components/why-switcher-section";
+import { AnimatedButton } from "@/components/ui/animated-button";
+import { CtaButtons } from "@/components/ui/cta-buttons";
 import { TestimonialsColumn } from "@/components/ui/testimonials-columns-1";
 
 const studioLogos = [
@@ -15,33 +17,6 @@ const studioLogos = [
   "TERRAIN",
   "MONO",
   "ARC LIGHT",
-];
-
-const workflowSteps = [
-  {
-    number: "01",
-    title: "Upload your sketch",
-    description:
-      "Start with a sketch, 3D model view, site photo, or SketchUp screenshot. Nolli keeps the source idea visible while preparing it for a polished render.",
-    image: "/step-1.png",
-    imageAlt: "Architectural source sketch uploaded into Nolli",
-  },
-  {
-    number: "02",
-    title: "Pick your style",
-    description:
-      "Choose a built-in gallery style or add a prompt for mood, material, lighting, and camera direction so the output matches the client brief.",
-    image: "/step-2.png",
-    imageAlt: "Nolli style selection interface for architectural rendering",
-  },
-  {
-    number: "03",
-    title: "Impress your client",
-    description:
-      "Generate presentation-ready renders in seconds, compare the strongest options, and share client-friendly visuals without slowing the design process.",
-    image: "/step-3.png",
-    imageAlt: "Finished architectural render ready for client review",
-  },
 ];
 
 const pricingStats = [
@@ -272,57 +247,14 @@ function TestimonialsSection() {
   );
 }
 
-function WorkflowImage({
-  image,
-  imageAlt,
-}: {
-  image: string;
-  imageAlt: string;
-}) {
-  return (
-    <div className="how-card-media">
-      <Image
-        src={image}
-        alt={imageAlt}
-        width={367}
-        height={300}
-        className="how-card-image"
-        sizes="(min-width: 64rem) 33vw, 100vw"
-      />
-    </div>
-  );
-}
-
-function HowItWorksSection() {
-  return (
-    <section
-      id="how-it-works"
-      className="content-section how-section"
-      aria-labelledby="how-heading"
-    >
-      <div className="container-shell">
-        <SectionHeader
-          eyebrow="How it works"
-          title="From source material to finished visuals."
-          headingId="how-heading"
-        />
-
-        <div className="how-grid">
-          {workflowSteps.map((step) => (
-            <article className="how-card" key={step.number}>
-              <WorkflowImage image={step.image} imageAlt={step.imageAlt} />
-              <div className="how-card-body">
-                <span className="step-number">{step.number}</span>
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
+const galleryChips = [
+  "Realistic Photo",
+  "Semi Realistic",
+  "Conceptual",
+  "Cartoon Render",
+  "Night Exterior",
+  "Interior Mood",
+];
 
 function GalleryStylesSection() {
   return (
@@ -331,14 +263,33 @@ function GalleryStylesSection() {
       className="content-section gallery-section"
       aria-labelledby="gallery-heading"
     >
-      <div className="container-shell gallery-layout">
+      <div className="gallery-glow" aria-hidden="true" />
+      <div className="container-shell gallery-stack">
         <div className="gallery-copy">
-          <SectionHeader
-            eyebrow="Built-in style control"
-            title="The Only Architecture AI with Built-In Gallery Styles."
-            subtext="Move from a rough direction to a consistent visual language without rebuilding prompts from scratch."
-            headingId="gallery-heading"
-          />
+          <span className="gallery-badge">
+            <span className="gallery-badge-dot" />
+            Built-in style control
+          </span>
+          <h2 id="gallery-heading" className="gallery-title">
+            The only architecture AI with{" "}
+            <span className="gallery-title-accent">built-in gallery styles</span>
+            .
+          </h2>
+          <p className="gallery-subtext">
+            Move from a rough direction to a consistent visual language without
+            rebuilding prompts from scratch.
+          </p>
+
+          <div className="gallery-chips">
+            {galleryChips.map((chip, index) => (
+              <span
+                key={chip}
+                className={`gallery-chip${index === 0 ? " is-active" : ""}`}
+              >
+                {chip}
+              </span>
+            ))}
+          </div>
         </div>
 
         <div className="gallery-video-frame">
@@ -403,12 +354,13 @@ function PricingSection() {
                 ))}
               </div>
 
-              <Link
+              <AnimatedButton
                 href="/start-free"
-                className="button button-primary pricing-cta focus-ring"
+                variant="primary"
+                className="pricing-cta"
               >
                 Claim my 7-day free trial
-              </Link>
+              </AnimatedButton>
               <p className="risk-note">
                 Risk-free. No card charged for 7 days. Cancel anytime.
               </p>
@@ -454,20 +406,11 @@ function FinalCTASection() {
           </p>
         </div>
 
-        <div className="final-cta-actions">
-          <Link
-            href="/start-free"
-            className="button button-primary button-large focus-ring"
-          >
-            Start free trial
-          </Link>
-          <a
-            href="#product-film"
-            className="button button-outline button-large focus-ring"
-          >
-            Watch product film
-          </a>
-        </div>
+        <CtaButtons
+          className="final-cta-actions"
+          secondaryLabel="Watch product film"
+          secondaryHref="#product-film"
+        />
       </div>
     </section>
   );

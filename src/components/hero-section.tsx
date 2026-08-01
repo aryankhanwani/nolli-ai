@@ -1,4 +1,5 @@
 import { CtaButtons } from "@/components/ui/cta-buttons";
+import { Reveal, RevealItem } from "@/components/ui/reveal";
 
 export function HeroSection() {
   return (
@@ -8,24 +9,26 @@ export function HeroSection() {
       </div>
 
       <div className="container-shell hero-container">
-        <div className="hero-content">
-          <h1 id="hero-heading" className="hero-title">
+        <Reveal className="hero-content" amount={0.6}>
+          <RevealItem as="h1" id="hero-heading" className="hero-title">
             <span className="hero-title-line">Architecture, rendered exactly</span>
             <span className="hero-title-line">
               the way you always imagined it — in seconds.
             </span>
-          </h1>
+          </RevealItem>
 
-          <CtaButtons
-            className="hero-actions"
-            secondaryLabel="Explore the features"
-            secondaryHref="#product-film"
-          />
+          <RevealItem>
+            <CtaButtons
+              className="hero-actions"
+              secondaryLabel="Explore the features"
+              secondaryHref="#product-film"
+            />
+          </RevealItem>
 
-          <p className="hero-note">
+          <RevealItem as="p" className="hero-note">
             No credit card required · Your first render ready in under 10 seconds.
-          </p>
-        </div>
+          </RevealItem>
+        </Reveal>
 
         <div id="product-film" className="hero-video-wrap">
           <div className="hero-video-glow" aria-hidden="true" />

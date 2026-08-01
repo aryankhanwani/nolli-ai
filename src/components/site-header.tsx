@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useLenis } from "lenis/react";
+import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 
 import { AnimatedButton } from "@/components/ui/animated-button";
@@ -10,7 +11,7 @@ import { AnimatedButton } from "@/components/ui/animated-button";
 const navigation = [
   { label: "How it works", href: "#how-it-works" },
   { label: "Features", href: "#features" },
-  { label: "Gallery styles", href: "#gallery-styles" },
+  { label: "Compare", href: "#compare" },
   { label: "Testimonials", href: "#testimonials" },
   { label: "Pricing", href: "#pricing" },
 ];
@@ -30,11 +31,26 @@ function NavLink({ label, href }: { label: string; href: string }) {
 }
 
 function Wordmark() {
+  const pathname = usePathname();
+  const lenis = useLenis();
+
+  // Already on the homepage: a route change won't happen, so scroll to
+  // top ourselves instead of leaving the click looking like a no-op.
+  const handleClick = () => {
+    if (pathname !== "/") return;
+    if (lenis) {
+      lenis.scrollTo(0, { duration: 1.1 });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   return (
     <Link
       href="/"
       className="brand-link focus-ring"
       aria-label="Nolli home"
+      onClick={handleClick}
     >
       <Image
         src="/logo-white.png"
@@ -77,6 +93,7 @@ function MenuIcon({ open = false }: { open?: boolean }) {
 
 export function SiteHeader() {
   const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const lastScroll = useRef(0);
 
   // Hide on scroll down, reveal on scroll up. Driven by Lenis so it stays in
@@ -92,10 +109,16 @@ export function SiteHeader() {
     } else if (diff < -4) {
       setHidden(false);
     }
+
+    setScrolled(scroll > 24);
   });
 
   return (
-    <header className={`site-header${hidden ? " site-header-hidden" : ""}`}>
+    <header
+      className={`site-header${hidden ? " site-header-hidden" : ""}${
+        scrolled ? " site-header-scrolled" : ""
+      }`}
+    >
       <a href="#main-content" className="skip-link focus-ring">
         Skip to content
       </a>

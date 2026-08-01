@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { Reveal, RevealItem } from "@/components/ui/reveal";
+
 type Feature = {
   title: string;
   description: string;
@@ -9,39 +11,36 @@ type Feature = {
 };
 
 /**
- * The nine product capabilities, compacted into five themed categories.
- * Each maps to one of the available product clips.
+ * The four core promises, each mapped to one of the available product clips.
  */
 const FEATURES: Feature[] = [
   {
-    title: "Sketch-to-render speed",
+    title: "30 Seconds. Not 7 Days",
     description:
-      "From sketch to render before your coffee gets cold — then ten variations in the time it used to take to start one, always on the newest model the day it ships.",
+      "From sketch to client-ready render in about thirty seconds — the work that used to take a week, done before the meeting starts.",
     video: "/nolli-architecture.mp4",
   },
   {
-    title: "Any input, any space",
-    description:
-      "A napkin sketch, a Revit screenshot, a floor-plan PDF, or a photo snapped on-site — Nolli transforms whatever you already have. No re-drawing, no re-modelling.",
+    title: "Unmatched Realism",
+    description: "Renders so realistic, clients approve on the first show.",
     video: "/hero-video-compressed.mp4",
   },
   {
-    title: "Interiors & environments",
+    title: "Perfect for Interiors",
     description:
-      "Detailed interiors in any style, from warm Japandi to dark luxury — plus flat 2D site plans brought to life as fully detailed 3D worlds.",
+      "Create precise, detailed interior visualizations in any style.",
     video: "/anystyle.mp4",
   },
   {
-    title: "Precise, on-brand control",
-    description:
-      "Change one material without regenerating the scene, and ship every render under your studio's logo, mark, and palette — polished, in-house work every time.",
+    title: "Your Vision. Not a Template",
+    description: "Design anything, just the way you want.",
     video: "/nolli-architecture.mp4",
   },
   {
-    title: "Cinematic motion",
+    title: "Dozens of Built-in Styles",
     description:
-      "Turn your best render into a cinematic walkthrough — the presentation moment that makes the room go quiet.",
-    video: "/hero-video-compressed.mp4",
+      "Switch between photorealistic, conceptual, and cartoon looks without rebuilding your prompt.",
+    video: "/anystyle.mp4",
   },
 ];
 
@@ -55,10 +54,14 @@ export function FeatureShowcaseSection() {
       aria-labelledby="showcase-heading"
     >
       <div className="container-shell">
-        <div className="section-header">
-          <p className="section-kicker">Everything Nolli does</p>
-          <h2 id="showcase-heading">One tool for the whole render workflow.</h2>
-        </div>
+        <Reveal className="section-header">
+          <RevealItem as="p" className="section-kicker">
+            Everything Nolli does
+          </RevealItem>
+          <RevealItem as="h2" id="showcase-heading">
+            One tool for the whole render workflow.
+          </RevealItem>
+        </Reveal>
 
         <div className="showcase-grid">
           <ul className="showcase-list">

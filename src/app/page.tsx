@@ -1,36 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { BeforeAfterSection } from "@/components/before-after-section";
+import { ComparisonSection } from "@/components/comparison-section";
 import { FeatureShowcaseSection } from "@/components/feature-showcase-section";
 import { HeroSection } from "@/components/hero-section";
 import { HowItWorksSection } from "@/components/how-it-works-section";
 import { SiteHeader } from "@/components/site-header";
+import { StatsBand } from "@/components/stats-band";
+import { TestimonialsSection } from "@/components/testimonials-section";
 import { AnimatedButton } from "@/components/ui/animated-button";
-import { CtaButtons } from "@/components/ui/cta-buttons";
-import { TestimonialsColumn } from "@/components/ui/testimonials-columns-1";
+import { Reveal, RevealItem } from "@/components/ui/reveal";
 
-const studioLogos = [
-  "PLANFORM",
-  "ATRIUM",
-  "NORTHLINE",
-  "SECTION",
-  "ARCHFRAME",
-  "TERRAIN",
-  "MONO",
-  "ARC LIGHT",
-];
-
-const pricingStats = [
-  { value: "Up to 800", label: "renders/mo" },
-  { value: "20", label: "image-to-video exports" },
-  { value: "3,500", label: "credits/mo" },
-];
-
-const includedFeatures = [
-  "Photorealistic architectural renders in seconds",
-  "Unlimited downloads for stock photos, videos, and sounds",
-  "All creations stay 100% private to you",
-  "Interior and exterior visualization in any style",
+const planIncludes = [
+  "Up to 800 photorealistic renders a month",
+  "3,500 render credits every month",
+  "20 image-to-video exports",
+  "Every gallery style, interior & exterior",
+  "Unlimited private downloads",
+  "3–5 second render speed",
 ];
 
 const footerGroups = [
@@ -38,257 +26,62 @@ const footerGroups = [
     title: "Product",
     links: [
       { label: "How it works", href: "#how-it-works" },
-      { label: "Why SplitShire", href: "#why-splitshire" },
-      { label: "Gallery styles", href: "#gallery-styles" },
+      { label: "Features", href: "#features" },
+      { label: "Compare", href: "#compare" },
       { label: "Pricing", href: "#pricing" },
-    ],
-  },
-  {
-    title: "Resources",
-    links: [
-      { label: "Product film", href: "#product-film" },
-      { label: "Testimonials", href: "#testimonials" },
-      { label: "Start free trial", href: "/start-free" },
-      { label: "Sign in", href: "/sign-in" },
     ],
   },
   {
     title: "Company",
     links: [
-      { label: "Privacy", href: "/privacy" },
-      { label: "Terms", href: "/terms" },
-      { label: "Contact", href: "/contact" },
+      { label: "Testimonials", href: "#testimonials" },
+      { label: "Sign in", href: "/sign-in" },
+      { label: "Start free trial", href: "/start-free" },
     ],
   },
 ];
 
-const testimonials = [
-  {
-    text: "SplitShire helped us show three polished directions before our client meeting. The feedback changed from abstract comments to immediate approvals.",
-    image:
-      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=96&q=80",
-    name: "Maya Iyer",
-    role: "Principal Architect",
-  },
-  {
-    text: "The speed is the difference. We used to lose days preparing mood boards and rough visuals. Now the first client conversation starts with a render.",
-    image:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=96&q=80",
-    name: "Arjun Mehta",
-    role: "Studio Founder",
-  },
-  {
-    text: "Interior concepts finally look intentional from the first pass. Materials, light, and spatial mood come through clearly enough for real decisions.",
-    image:
-      "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=96&q=80",
-    name: "Leah Morgan",
-    role: "Interior Designer",
-  },
-  {
-    text: "We can test facade ideas in minutes and keep the strongest option moving. It has become part of our early design review rhythm.",
-    image:
-      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=96&q=80",
-    name: "Daniel Reyes",
-    role: "Design Lead",
-  },
-  {
-    text: "Clients understand the project sooner. That alone saves us rounds of explanation, especially with residential interiors.",
-    image:
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=96&q=80",
-    name: "Nora Singh",
-    role: "Visualization Director",
-  },
-  {
-    text: "The built-in styles give our team a shared visual language. We can still prompt freely, but the baseline is much more controlled.",
-    image:
-      "https://images.unsplash.com/photo-1519345182560-3f2917c472ef?auto=format&fit=crop&w=96&q=80",
-    name: "Owen Clarke",
-    role: "Architectural Designer",
-  },
-  {
-    text: "For pitch weeks, this is a serious advantage. We can explore, reject, and refine visuals without waiting on a separate render pass.",
-    image:
-      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=96&q=80",
-    name: "Priya Shah",
-    role: "Creative Director",
-  },
-  {
-    text: "It respects the sketch instead of replacing it with something generic. That makes it useful for actual design work, not just pretty images.",
-    image:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=96&q=80",
-    name: "Elias Hart",
-    role: "Partner Architect",
-  },
-  {
-    text: "Our presentation decks feel sharper, and the team spends more time deciding what is right instead of producing throwaway render drafts.",
-    image:
-      "https://images.unsplash.com/photo-1554151228-14d9def656e4?auto=format&fit=crop&w=96&q=80",
-    name: "Sofia Almeida",
-    role: "Project Architect",
-  },
+const footerSocials: { label: string; href: string; icon: "x" | "linkedin" | "instagram" }[] = [
+  { label: "Nolli on X", href: "https://x.com", icon: "x" },
+  { label: "Nolli on LinkedIn", href: "https://www.linkedin.com", icon: "linkedin" },
+  { label: "Nolli on Instagram", href: "https://www.instagram.com", icon: "instagram" },
 ];
 
-const firstTestimonialColumn = testimonials.slice(0, 3);
-const secondTestimonialColumn = testimonials.slice(3, 6);
-const thirdTestimonialColumn = testimonials.slice(6, 9);
-
-function SectionHeader({
-  eyebrow,
-  title,
-  subtext,
-  headingId,
-  align = "left",
-}: {
-  eyebrow: string;
-  title: string;
-  subtext?: string;
-  headingId: string;
-  align?: "left" | "center";
-}) {
+function CheckIcon() {
   return (
-    <div
-      className={`section-header ${
-        align === "center" ? "section-header-center" : ""
-      }`}
-    >
-      <p className="section-kicker">{eyebrow}</p>
-      <h2 id={headingId}>{title}</h2>
-      {subtext ? <p className="section-subtext">{subtext}</p> : null}
-    </div>
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M3.5 8.4l2.7 2.7L12.6 4.8"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 
-function LogoGroup({ hidden = false }: { hidden?: boolean }) {
+function SocialIcon({ icon }: { icon: "x" | "linkedin" | "instagram" }) {
+  if (icon === "x") {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M17.53 3h3.02l-6.6 7.54L21.75 21h-6.06l-4.75-6.2L5.5 21H2.47l7.06-8.07L2.25 3h6.21l4.29 5.67L17.53 3Zm-1.06 16.2h1.67L7.62 4.7H5.83l10.64 14.5Z" />
+      </svg>
+    );
+  }
+  if (icon === "linkedin") {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm6 0h3.8v1.7h.05c.53-.95 1.83-1.95 3.77-1.95 4.03 0 4.78 2.5 4.78 5.75V21h-4v-5.35c0-1.28-.02-2.92-1.9-2.92-1.9 0-2.19 1.38-2.19 2.82V21H9V9Z" />
+      </svg>
+    );
+  }
   return (
-    <div className="logo-marquee-group" aria-hidden={hidden}>
-      {studioLogos.map((logo) => (
-        <span className="logo-tile" key={logo}>
-          <span className="logo-symbol" />
-          <span>{logo}</span>
-        </span>
-      ))}
-    </div>
-  );
-}
-
-function LogoMarquee() {
-  return (
-    <section
-      className="logo-marquee-section"
-      aria-label="Architecture studio logo row"
-    >
-      <div className="container-shell logo-marquee-shell">
-        <div className="logo-marquee" aria-label="Example studio logo row">
-          <div className="logo-track">
-            <LogoGroup />
-            <LogoGroup hidden />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function TestimonialsSection() {
-  return (
-    <section
-      id="testimonials"
-      className="content-section testimonials-section"
-      aria-labelledby="testimonials-heading"
-    >
-      <div className="container-shell">
-        <SectionHeader
-          eyebrow="Testimonials"
-          title="What architects say after switching."
-          subtext="Fast visuals are useful only when they help real client conversations. These teams use SplitShire to move reviews forward."
-          headingId="testimonials-heading"
-          align="center"
-        />
-
-        <div className="testimonials-mask">
-          <div className="testimonials-columns">
-            <TestimonialsColumn
-              testimonials={firstTestimonialColumn}
-              duration={17}
-            />
-            <TestimonialsColumn
-              className="testimonials-column-md"
-              testimonials={secondTestimonialColumn}
-              duration={21}
-            />
-            <TestimonialsColumn
-              className="testimonials-column-lg"
-              testimonials={thirdTestimonialColumn}
-              duration={19}
-            />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-const galleryChips = [
-  "Realistic Photo",
-  "Semi Realistic",
-  "Conceptual",
-  "Cartoon Render",
-  "Night Exterior",
-  "Interior Mood",
-];
-
-function GalleryStylesSection() {
-  return (
-    <section
-      id="gallery-styles"
-      className="content-section gallery-section"
-      aria-labelledby="gallery-heading"
-    >
-      <div className="gallery-glow" aria-hidden="true" />
-      <div className="container-shell gallery-stack">
-        <div className="gallery-copy">
-          <span className="gallery-badge">
-            <span className="gallery-badge-dot" />
-            Built-in style control
-          </span>
-          <h2 id="gallery-heading" className="gallery-title">
-            The only architecture AI with{" "}
-            <span className="gallery-title-accent">built-in gallery styles</span>
-            .
-          </h2>
-          <p className="gallery-subtext">
-            Move from a rough direction to a consistent visual language without
-            rebuilding prompts from scratch.
-          </p>
-
-          <div className="gallery-chips">
-            {galleryChips.map((chip, index) => (
-              <span
-                key={chip}
-                className={`gallery-chip${index === 0 ? " is-active" : ""}`}
-              >
-                {chip}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="gallery-video-frame">
-          <video
-            className="gallery-video"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            aria-label="Preview of built-in architecture gallery styles"
-          >
-            <source src="/anystyle.mp4" type="video/mp4" />
-            Your browser does not support the video element.
-          </video>
-        </div>
-      </div>
-    </section>
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" strokeWidth="1.7" />
+      <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.7" />
+      <circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" />
+    </svg>
   );
 }
 
@@ -300,98 +93,57 @@ function PricingSection() {
       aria-labelledby="pricing-heading"
     >
       <div className="container-shell">
-        <div className="pricing-intro">
-          <span className="pricing-pill">Start for free</span>
-          <h2 id="pricing-heading">
-            3,500 architects are already winning clients with this. Join them.
-          </h2>
-          <p>7 days free. No commitment. Renders ready in seconds.</p>
-        </div>
+        <Reveal className="pricing-intro">
+          <RevealItem as="span" className="pricing-pill">
+            Simple pricing
+          </RevealItem>
+          <RevealItem as="h2" id="pricing-heading">
+            One plan. Everything included.
+          </RevealItem>
+          <RevealItem as="p">
+            Start free for 7 days. No commitment, cancel anytime.
+          </RevealItem>
+        </Reveal>
 
-        <div className="pricing-card">
-          <div className="pricing-ribbon">
-            <span>Most popular plan</span>
-            <span>Loved by 3,500+ architects and designers</span>
-          </div>
-
-          <div className="pricing-grid">
-            <div className="plan-summary">
-              <span className="trial-badge">7-Day Free Trial</span>
-              <div className="price-row">
-                <span className="price-currency">₹</span>
-                <strong>2,500</strong>
-                <span>/mo</span>
-              </div>
-              <p className="billing-note">
-                After your free 7 days, billed monthly.
-              </p>
-
-              <div className="pricing-stats">
-                {pricingStats.map((stat) => (
-                  <div className="pricing-stat" key={stat.label}>
-                    <strong>{stat.value}</strong>
-                    <span>{stat.label}</span>
-                  </div>
-                ))}
-              </div>
-
-              <AnimatedButton
-                href="/start-free"
-                variant="primary"
-                className="pricing-cta"
-              >
-                Claim my 7-day free trial
-              </AnimatedButton>
-              <p className="risk-note">
-                Risk-free. No card charged for 7 days. Cancel anytime.
-              </p>
+        <Reveal className="price-card" amount={0.25}>
+          <RevealItem className="price-plan">
+            <span className="trial-badge">7-day free trial</span>
+            <div className="price-row">
+              <span className="price-currency">₹</span>
+              <strong>2,500</strong>
+              <span className="price-period">/mo</span>
             </div>
+            <p className="billing-note">
+              Free for 7 days, then billed monthly. Cancel anytime.
+            </p>
+            <AnimatedButton
+              href="/start-free"
+              variant="primary"
+              className="price-cta"
+            >
+              Start your free trial
+            </AnimatedButton>
+            <p className="risk-note">No card charged for the first 7 days.</p>
+          </RevealItem>
 
-            <div className="included-panel">
-              <p className="included-label">Everything included</p>
-              <ul className="pricing-list">
-                {includedFeatures.map((feature) => (
-                  <li key={feature}>{feature}</li>
-                ))}
-              </ul>
-
-              <div className="more-power">
-                <strong>Need more power?</strong>
-                <p>
-                  Buy additional credits anytime, with no plan upgrade needed.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function FinalCTASection() {
-  return (
-    <section
-      className="final-cta-section"
-      aria-labelledby="final-cta-heading"
-    >
-      <div className="container-shell final-cta-inner">
-        <div className="final-cta-copy">
-          <p className="section-kicker">Ready when the sketch is</p>
-          <h2 id="final-cta-heading">
-            Turn your next idea into a client-ready render.
-          </h2>
-          <p>
-            Start with a sketch, model view, or site photo and create polished
-            architectural visuals before the next review.
-          </p>
-        </div>
-
-        <CtaButtons
-          className="final-cta-actions"
-          secondaryLabel="Watch product film"
-          secondaryHref="#product-film"
-        />
+          <RevealItem className="price-features">
+            <p className="price-features-label">Everything included</p>
+            <ul className="price-list">
+              {planIncludes.map((item) => (
+                <li key={item}>
+                  <span className="price-check">
+                    <CheckIcon />
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <p className="price-note">
+              Need more power? Buy extra credits anytime — no plan upgrade
+              required.
+            </p>
+          </RevealItem>
+        </Reveal>
       </div>
     </section>
   );
@@ -419,6 +171,20 @@ function SiteFooter() {
             AI rendering for architects and interior designers who need faster
             client-ready visuals.
           </p>
+          <div className="footer-social">
+            {footerSocials.map((social) => (
+              <a
+                key={social.label}
+                href={social.href}
+                className="footer-social-link focus-ring"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={social.label}
+              >
+                <SocialIcon icon={social.icon} />
+              </a>
+            ))}
+          </div>
         </div>
 
         <nav className="footer-nav" aria-label="Footer navigation">
@@ -437,10 +203,19 @@ function SiteFooter() {
             </div>
           ))}
         </nav>
+      </div>
 
-        <div className="footer-bottom">
+      <div className="footer-bottom">
+        <div className="container-shell footer-bottom-inner">
           <p>© 2026 Nolli. All rights reserved.</p>
-          <p>Built for fast architectural visualization workflows.</p>
+          <div className="footer-legal">
+            <Link href="/privacy" className="focus-ring">
+              Privacy
+            </Link>
+            <Link href="/terms" className="focus-ring">
+              Terms
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
@@ -453,13 +228,13 @@ export default function Home() {
       <SiteHeader />
       <main id="main-content">
         <HeroSection />
-        <LogoMarquee />
+        <StatsBand />
         <HowItWorksSection />
         <FeatureShowcaseSection />
-        {/* <GalleryStylesSection /> */}
+        <BeforeAfterSection />
+        <ComparisonSection />
         <TestimonialsSection />
         <PricingSection />
-        <FinalCTASection />
       </main>
       <SiteFooter />
     </div>

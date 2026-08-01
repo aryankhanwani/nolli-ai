@@ -82,8 +82,11 @@ a {
     min-height: 100vh;
     overflow: clip;
     /* Soft light that glows from the very top of the page and fades down
-       into the hero. Lives on the page background so it flows continuously
-       behind the header — nothing interrupts it. */
+       into the hero, plus a handful of faint blue/white blobs bleeding in
+       from the edges further down so the page doesn't read as flat black
+       all the way to the footer. All layers live on the page background so
+       nothing interrupts them at section boundaries. Kept very low-opacity
+       and off to the sides so it stays ambient, not decorative clutter. */
     background:
       radial-gradient(
         78% 26rem at 50% -11rem,
@@ -91,6 +94,21 @@ a {
         rgba(78, 112, 240, 0.045) 32%,
         rgba(47, 99, 255, 0.015) 50%,
         transparent 64%
+      ),
+      radial-gradient(
+        40rem 34rem at -8% 32%,
+        rgba(69, 120, 255, 0.07) 0%,
+        transparent 62%
+      ),
+      radial-gradient(
+        36rem 30rem at 105% 58%,
+        rgba(210, 222, 255, 0.05) 0%,
+        transparent 60%
+      ),
+      radial-gradient(
+        38rem 32rem at -6% 84%,
+        rgba(47, 99, 255, 0.06) 0%,
+        transparent 62%
       ),
       var(--site-background);
   }
@@ -134,8 +152,8 @@ a {
       rgba(6, 7, 11, 0.5) 55%,
       rgba(6, 7, 11, 0) 100%
     );
-    backdrop-filter: blur(16px) saturate(115%);
-    -webkit-backdrop-filter: blur(16px) saturate(115%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     -webkit-mask-image: linear-gradient(
       to bottom,
       black 0%,
@@ -148,6 +166,23 @@ a {
       black 68%,
       transparent 100%
     );
+    transition:
+      background 420ms ease,
+      backdrop-filter 420ms ease,
+      -webkit-backdrop-filter 420ms ease;
+  }
+
+  /* Once scrolled, the header earns a stronger, more opaque blur so text
+     underneath never fights with the nav. */
+  .site-header-scrolled::before {
+    background: linear-gradient(
+      to bottom,
+      rgba(4, 4, 5, 0.94) 0%,
+      rgba(4, 4, 5, 0.8) 55%,
+      rgba(4, 4, 5, 0.15) 100%
+    );
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
   }
 
   .site-header-hidden {
@@ -553,8 +588,28 @@ a {
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-start;
-    gap: 0.65rem;
+    gap: 0.75rem;
     margin-top: 2.35rem;
+  }
+
+  /* The primary hero CTA earns extra size to lead the eye; the secondary
+     one borrows the how-it-works card treatment instead of a plain
+     outline so it reads as a real surface, not an afterthought. */
+  .hero-actions .button-primary {
+    min-height: 3.35rem;
+    padding-inline: 1.85rem;
+    font-size: 1.02rem;
+  }
+
+  .hero-actions .button-outline {
+    border-color: rgba(255, 255, 255, 0.09);
+    background:
+      radial-gradient(
+        120% 120% at 50% 0%,
+        rgba(124, 154, 255, 0.08),
+        transparent 60%
+      ),
+      #0d0f14;
   }
 
   /* Small reassurance line under the CTA, with breathing room before the
@@ -566,6 +621,55 @@ a {
     font-weight: 500;
     line-height: 1.5;
     letter-spacing: 0;
+  }
+
+  /* A quiet social-proof band, sitting mid-page as a beat between the
+     feature showcase and the testimonials. */
+  .stats-band {
+    padding-block: 3.5rem;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 2.25rem 1.25rem;
+    border-top: 1px solid var(--site-border);
+    border-bottom: 1px solid var(--site-border);
+    border-radius: 0px;
+    /* background: linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.03),
+      rgba(255, 255, 255, 0.01)
+    ); */
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    text-align: center;
+  }
+
+  .stat-value {
+    margin: 0;
+    font-size: 1.85rem;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    background: linear-gradient(45deg, #ffffff 0%, #b9ccff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .stat-label {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--site-muted);
   }
 
   .hero-video-wrap {
@@ -1586,353 +1690,609 @@ a {
     line-height: 1.55;
   }
 
-  .pricing-card {
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: var(--radius-panel);
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 8rem),
-      rgba(255, 255, 255, 0.04);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.1),
-      inset 0 -24px 42px rgba(0, 0, 0, 0.2),
-      0 24px 60px rgba(0, 0, 0, 0.28);
-  }
-
-  .pricing-ribbon {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.85rem 1rem;
-    color: #ffffff;
-    background: linear-gradient(120deg, #6f91ff, var(--brand-primary));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
-    font-size: 0.78rem;
-    font-weight: 750;
-    letter-spacing: 0;
-  }
-
-  .pricing-ribbon span:first-child {
-    text-transform: uppercase;
-  }
-
-  .pricing-grid {
+  /* Wide two-panel plan card. Left panel is the offer (brand-tinted glow),
+     right panel is what's included. Same rounded card language as
+     .how-panel, just split down the middle. */
+  .price-card {
     display: grid;
     grid-template-columns: 1fr;
+    width: min(100%, 60rem);
+    margin: 2.25rem auto 0;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1.5rem;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.045),
+      rgba(255, 255, 255, 0.015)
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.09),
+      0 28px 70px rgba(0, 0, 0, 0.32);
   }
 
-  .plan-summary,
-  .included-panel {
-    padding: 1.4rem;
-  }
-
-  .included-panel {
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  .price-plan {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 2rem 1.9rem;
+    background:
+      radial-gradient(
+        120% 90% at 0% 0%,
+        rgba(124, 154, 255, 0.16),
+        transparent 62%
+      ),
+      linear-gradient(
+        160deg,
+        rgba(47, 99, 255, 0.08),
+        rgba(69, 210, 189, 0.03)
+      );
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
 
   .trial-badge {
     display: inline-flex;
-    min-height: 2.2rem;
+    min-height: 1.9rem;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(111, 145, 255, 0.4);
+    border: 1px solid rgba(124, 154, 255, 0.32);
     border-radius: var(--radius-control);
-    padding-inline: 0.85rem;
-    color: #b5c4ff;
-    background: rgba(47, 99, 255, 0.08);
-    font-size: 0.84rem;
-    font-weight: 700;
+    padding-inline: 0.9rem;
+    color: #c8d2ff;
+    background: rgba(47, 99, 255, 0.12);
+    font-size: 0.74rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 
   .price-row {
     display: flex;
     align-items: baseline;
-    gap: 0.35rem;
-    margin-top: 0.95rem;
+    gap: 0.3rem;
+    margin-top: 1.35rem;
     color: var(--site-foreground);
   }
 
   .price-row strong {
-    font-size: 3.35rem;
-    font-weight: 620;
-    line-height: 0.98;
+    font-size: 4rem;
+    font-weight: 640;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
   }
 
-  .price-row span:last-child,
   .price-currency {
     color: #c2c6d1;
-    font-size: 1rem;
-    font-weight: 650;
+    font-size: 1.6rem;
+    font-weight: 620;
   }
 
-  .billing-note,
-  .risk-note {
-    margin: 0.6rem 0 0;
-    color: #b4b8c3;
-    font-size: 0.9rem;
+  .price-period {
+    color: #a6aab5;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .billing-note {
+    margin: 0.7rem 0 0;
+    color: #b7bbc6;
+    font-size: 0.92rem;
     line-height: 1.5;
   }
 
-  .pricing-stats {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.6rem;
-    margin-top: 1.3rem;
-  }
-
-  .pricing-stat {
-    min-height: 5.3rem;
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    border-radius: var(--radius-panel);
-    padding: 0.9rem;
-    background: rgba(255, 255, 255, 0.045);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      inset 0 -14px 24px rgba(0, 0, 0, 0.16);
-  }
-
-  .pricing-stat strong {
-    display: block;
-    color: #80c9bc;
-    font-size: 1.35rem;
-    font-weight: 750;
-    line-height: 1.1;
-  }
-
-  .pricing-stat span {
-    display: block;
-    margin-top: 0.25rem;
-    color: #c3c7d0;
-    font-size: 0.88rem;
-    line-height: 1.35;
-  }
-
-  .pricing-cta {
+  .price-cta {
     width: 100%;
-    margin-top: 1.4rem;
+    margin-top: 1.6rem;
   }
 
-  .included-label {
-    margin: 0;
+  .risk-note {
+    margin: 0.8rem 0 0;
+    color: #a6aab5;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .price-features {
+    display: flex;
+    flex-direction: column;
+    padding: 2rem 1.9rem;
+  }
+
+  .price-features-label {
+    margin: 0 0 1.25rem;
     color: #c6cbd6;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
-  .pricing-list {
+  .price-list {
     display: grid;
-    gap: 0;
-    margin: 0.8rem 0 0;
+    gap: 0.95rem;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .pricing-list li {
-    position: relative;
-    padding: 0.88rem 0 0.88rem 1.65rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-    color: #edf0f6;
-    font-size: 0.94rem;
-    line-height: 1.45;
+  .price-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: #e7eaf1;
+    font-size: 0.96rem;
+    line-height: 1.4;
   }
 
-  .pricing-list li::before {
+  .price-check {
+    display: inline-flex;
+    width: 1.35rem;
+    height: 1.35rem;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #fff;
+    background: linear-gradient(135deg, var(--brand-teal), var(--brand-primary));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+
+  .price-check svg {
+    width: 0.78rem;
+    height: 0.78rem;
+  }
+
+  .price-note {
+    margin: 1.4rem 0 0;
+    padding-top: 1.4rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    color: #a6aab5;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .compare-section {
+    padding-top: 3rem;
+  }
+
+  /* One unified panel, three grid columns — same card language as
+     .how-panel, but flat-cornered for a table feel. Cells are placed on
+     explicit grid lines from React (gridColumn / gridRow) so the Nolli
+     highlight can span every row without fighting CSS auto-placement. */
+  .compare-panel {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    margin-top: 2.25rem;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 0;
+    background: linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0),
+      rgba(255, 255, 255, 0.01)
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 24px 60px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Full-height tinted band behind the Nolli column — the "focus" cue
+     that draws the eye without needing a checkmark. Blue-to-white, on
+     brand. */
+  .compare-highlight {
+    position: relative;
+    z-index: 0;
+    background: linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(140, 165, 255, 0.14) 40%,
+      rgba(47, 99, 255, 0.16) 100%
+    );
+    border-right: 1px solid rgba(180, 197, 255, 0.28);
+    border-left: 1px solid rgba(180, 197, 255, 0.28);
+  }
+
+  .compare-cell {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    padding: 0.85rem 0.95rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    line-height: 1.4;
+  }
+
+  .compare-cell-head {
+    border-top: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  /* Cursor-follow glow on every cell in the table — --mx/--my are set
+     per-cell in React so the glow always lines up with the pointer, same
+     technique as .how-col::before. Color comes from --glow-color so the
+     Nolli column reads as a distinct, brighter "premium" hover. */
+  .compare-cell::before {
     content: "";
     position: absolute;
-    top: 1.1rem;
-    left: 0.15rem;
-    width: 0.55rem;
-    height: 0.85rem;
-    border-right: 2px solid #80c9bc;
-    border-bottom: 2px solid #80c9bc;
-    transform: rotate(42deg);
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      12rem circle at var(--mx, 50%) var(--my, 50%),
+      var(--glow-color, rgba(255, 255, 255, 0.07)),
+      transparent 68%
+    );
+    transition: opacity 300ms ease;
   }
 
-  .more-power {
-    margin-top: 1rem;
-    padding-top: 1rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.11);
+  .compare-cell:hover::before {
+    opacity: 1;
   }
 
-  .more-power strong {
+  .compare-cell-label {
+    --glow-color: rgba(255, 255, 255, 0.06);
+    color: #a3a7b2;
+    font-size: 0.86rem;
+    font-weight: 650;
+    letter-spacing: 0;
+  }
+
+  .compare-cell-nolli {
+    --glow-color: rgba(150, 175, 255, 0.24);
     color: var(--site-foreground);
-    font-size: 1rem;
+    font-size: 0.92rem;
+    font-weight: 640;
   }
 
-  .more-power p {
-    margin: 0.35rem 0 0;
-    color: #b5b9c4;
-    font-size: 0.92rem;
-    line-height: 1.5;
+  .compare-cell-outsourcing {
+    --glow-color: rgba(255, 255, 255, 0.06);
+    color: #8b8f9a;
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+
+  .compare-col-heading {
+    min-width: 0;
+    overflow-wrap: break-word;
+    color: var(--site-foreground);
+    font-size: 1.05rem;
+    font-weight: 720;
+    letter-spacing: -0.01em;
+  }
+
+  .compare-col-heading-muted {
+    color: #9296a1;
+    font-weight: 650;
+  }
+
+  .reveal-section {
+    padding-top: 3rem;
+  }
+
+  .reveal-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 2rem;
+  }
+
+  .reveal-copy {
+    width: 100%;
+    margin-bottom: 0;
+    text-align: left;
+  }
+
+  .reveal-frame {
+    position: relative;
+    width: 100%;
+    max-width: 34rem;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-panel);
+    background: #0b0d10;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 24px 60px rgba(0, 0, 0, 0.32);
+    touch-action: pan-y;
+  }
+
+  .reveal-media {
+    position: absolute;
+    inset: 0;
+  }
+
+  .reveal-media-before {
+    z-index: 1;
+  }
+
+  .reveal-img {
+    object-fit: cover;
+    object-position: 50% 45%;
+  }
+
+  .reveal-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 2;
+    width: 2px;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.25),
+      0 0 16px rgba(255, 255, 255, 0.35);
+    pointer-events: none;
+  }
+
+  .reveal-grip {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    width: 2.3rem;
+    height: 2.3rem;
+    align-items: center;
+    justify-content: center;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffffff, #c9d6ff);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      0 8px 20px rgba(0, 0, 0, 0.4);
+    color: #12151c;
+  }
+
+  .reveal-grip svg {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  .reveal-tag {
+    position: absolute;
+    top: 0.8rem;
+    z-index: 2;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(8, 9, 12, 0.55);
+    backdrop-filter: blur(6px);
+    color: #f2f3f7;
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+  }
+
+  .reveal-tag-before {
+    left: 0.8rem;
+  }
+
+  .reveal-tag-after {
+    right: 0.8rem;
+  }
+
+  .reveal-range {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    cursor: ew-resize;
+    opacity: 0;
   }
 
   .testimonials-section {
     padding-top: 3rem;
   }
 
-  .testimonials-mask {
-    max-height: 42rem;
+  /* Horizontal auto-scrolling wall of reviews. Bleeds full-bleed past the
+     container and is masked at both edges, mirroring the logo marquee. It
+     pauses on hover/focus so the source links stay clickable. */
+  .reviews-marquee {
+    margin-top: 2.5rem;
     overflow: hidden;
-    mask-image: linear-gradient(
-      to bottom,
+    -webkit-mask-image: linear-gradient(
+      to right,
       transparent,
-      black 12%,
-      black 88%,
+      black 6%,
+      black 94%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 6%,
+      black 94%,
       transparent
     );
   }
 
-  .testimonials-columns {
+  .reviews-track {
     display: flex;
-    justify-content: center;
-    gap: 0.9rem;
+    width: max-content;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0.5rem;
+    list-style: none;
+    animation: reviews-scroll 78s linear infinite;
   }
 
-  .testimonials-column {
-    width: min(100%, 21rem);
-    overflow: hidden;
+  .reviews-track:hover,
+  .reviews-track:focus-within {
+    animation-play-state: paused;
   }
 
-  .testimonials-column-md,
-  .testimonials-column-lg {
-    display: none;
+  .reviews-track > li {
+    display: flex;
+    width: 27rem;
+    max-width: 84vw;
   }
 
-  .testimonials-column-track {
+  .review-card {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
-    padding-bottom: 0.9rem;
-  }
-
-  .testimonial-card {
     width: 100%;
-    margin: 0;
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    border-radius: var(--radius-panel);
-    padding: 1rem;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.055), transparent 70%),
-      rgba(255, 255, 255, 0.04);
+    min-height: 15rem;
+    padding: 1.9rem 1.9rem 1.7rem;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1.35rem;
+    background: linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.06),
+      rgba(255, 255, 255, 0.018)
+    );
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      inset 0 -16px 28px rgba(0, 0, 0, 0.16),
-      0 16px 35px rgba(0, 0, 0, 0.18);
+      inset 0 1px 0 rgba(255, 255, 255, 0.07),
+      0 24px 55px rgba(0, 0, 0, 0.26);
+    transition:
+      border-color 220ms ease,
+      transform 220ms var(--ease-out);
   }
 
-  .testimonial-card blockquote {
-    margin: 0;
-    color: #e9ecf3;
-    font-size: 0.95rem;
-    line-height: 1.55;
+  /* Big faint quotation glyph anchoring the top-right of each card. */
+  .review-card::before {
+    content: "\201D";
+    position: absolute;
+    top: 0.35rem;
+    right: 1.15rem;
+    color: rgba(124, 154, 255, 0.16);
+    font-size: 5rem;
+    line-height: 1;
+    font-weight: 700;
+    pointer-events: none;
   }
 
-  .testimonial-card figcaption {
+  .review-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(124, 154, 255, 0.32);
+  }
+
+  .review-quote {
+    position: relative;
+    flex: 1;
+    margin: 0 0 1.5rem;
+    color: #eef0f6;
+    font-size: 1.06rem;
+    line-height: 1.6;
+    letter-spacing: -0.005em;
+  }
+
+  .review-foot {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    margin-top: 1rem;
+    gap: 0.8rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  .testimonial-card img {
-    width: 2.75rem;
-    height: 2.75rem;
+  .review-foot img {
+    width: 3rem;
+    height: 3rem;
     flex: 0 0 auto;
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 50%;
     object-fit: cover;
   }
 
-  .testimonial-card figcaption > span {
+  .review-person {
     display: grid;
     gap: 0.15rem;
+    margin-right: auto;
+    min-width: 0;
   }
 
-  .testimonial-card strong {
+  .review-person strong {
     color: var(--site-foreground);
-    font-size: 0.9rem;
+    font-size: 0.98rem;
     font-weight: 650;
     line-height: 1.2;
   }
 
-  .testimonial-card figcaption span span {
+  .review-person > span {
     color: #aeb3bf;
-    font-size: 0.8rem;
+    font-size: 0.84rem;
     line-height: 1.2;
   }
 
-  .final-cta-section {
-    position: relative;
-    overflow: hidden;
-    padding: 5.5rem 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    background:
-      radial-gradient(
-        ellipse at 50% 0%,
-        rgba(47, 99, 255, 0.18),
-        transparent 55%
-      ),
-      linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.035),
-        rgba(255, 255, 255, 0.015)
-      );
-  }
-
-  .final-cta-inner {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-    place-items: center;
-    text-align: center;
-  }
-
-  .final-cta-copy {
-    width: min(100%, 48rem);
-  }
-
-  .final-cta-copy h2 {
-    margin: 0.65rem 0 0;
-    color: var(--site-foreground);
-    font-size: 2.65rem;
-    font-weight: 560;
-    line-height: 1.08;
-    letter-spacing: 0;
-  }
-
-  .final-cta-copy p:last-child {
-    margin: 1rem 0 0;
-    color: #b5b9c4;
-    font-size: 1.04rem;
-    line-height: 1.6;
-  }
-
-  .final-cta-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
+  /* The link out to the original post — icon chip in brand colors. */
+  .review-source {
+    display: inline-flex;
+    width: 2.4rem;
+    height: 2.4rem;
+    flex: 0 0 auto;
+    align-items: center;
     justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 50%;
+    color: #c3c6d0;
+    background: rgba(255, 255, 255, 0.04);
+    transition:
+      color 200ms ease,
+      border-color 200ms ease,
+      background-color 200ms ease,
+      transform 200ms var(--ease-out);
+  }
+
+  .review-source:hover {
+    color: #fff;
+    border-color: rgba(124, 154, 255, 0.5);
+    background: rgba(47, 99, 255, 0.18);
+    transform: translateY(-2px);
+  }
+
+  .review-source svg {
+    width: 1.15rem;
+    height: 1.15rem;
   }
 
   .site-footer {
+    position: relative;
     background: #08090b;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  /* Soft brand glow bleeding up from the footer's top edge so it reads as a
+     deliberate closing beat, not a dead black band. */
+  .site-footer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: min(60rem, 100%);
+    height: 14rem;
+    transform: translateX(-50%);
+    pointer-events: none;
+    background: radial-gradient(
+      70% 100% at 50% 0%,
+      rgba(47, 99, 255, 0.1),
+      transparent 70%
+    );
   }
 
   .footer-inner {
+    position: relative;
     display: grid;
     grid-template-columns: 1fr;
-    gap: 2rem;
-    padding-top: 3rem;
-    padding-bottom: 1.4rem;
+    gap: 2.5rem;
+    padding-top: 3.5rem;
+    padding-bottom: 2.5rem;
   }
 
   .footer-brand {
-    width: min(100%, 23rem);
+    width: min(100%, 24rem);
   }
 
   .footer-brand-link {
@@ -1953,10 +2313,45 @@ a {
   }
 
   .footer-brand p {
-    margin: 1rem 0 0;
+    margin: 1.1rem 0 0;
     color: #aeb3bf;
     font-size: 0.92rem;
     line-height: 1.55;
+  }
+
+  .footer-social {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1.35rem;
+  }
+
+  .footer-social-link {
+    display: inline-flex;
+    width: 2.35rem;
+    height: 2.35rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 50%;
+    color: #c3c6d0;
+    background: rgba(255, 255, 255, 0.035);
+    transition:
+      color 180ms ease,
+      border-color 180ms ease,
+      background-color 180ms ease,
+      transform 180ms var(--ease-out);
+  }
+
+  .footer-social-link:hover {
+    color: #fff;
+    border-color: rgba(124, 154, 255, 0.5);
+    background: rgba(47, 99, 255, 0.18);
+    transform: translateY(-2px);
+  }
+
+  .footer-social-link svg {
+    width: 1.05rem;
+    height: 1.05rem;
   }
 
   .footer-nav {
@@ -1975,8 +2370,8 @@ a {
 
   .footer-link-group ul {
     display: grid;
-    gap: 0.65rem;
-    margin: 0.85rem 0 0;
+    gap: 0.7rem;
+    margin: 1rem 0 0;
     padding: 0;
     list-style: none;
   }
@@ -1984,7 +2379,7 @@ a {
   .footer-link-group a {
     border-radius: 0.35rem;
     color: #aeb3bf;
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     line-height: 1.35;
     transition: color 180ms ease;
   }
@@ -1994,18 +2389,36 @@ a {
   }
 
   .footer-bottom {
+    position: relative;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .footer-bottom-inner {
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
-    padding-top: 1.2rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    gap: 0.65rem;
+    padding-block: 1.35rem;
     color: #838996;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     line-height: 1.4;
   }
 
-  .footer-bottom p {
+  .footer-bottom-inner p {
     margin: 0;
+  }
+
+  .footer-legal {
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  .footer-legal a {
+    color: #9096a2;
+    transition: color 180ms ease;
+  }
+
+  .footer-legal a:hover {
+    color: var(--site-foreground);
   }
 
   @media (min-width: 40rem) {
@@ -2021,22 +2434,46 @@ a {
       font-size: 2.35rem;
     }
 
-    .pricing-stats {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+    .stats-row {
+      gap: 2rem;
+      padding: 2.75rem 1.75rem;
     }
 
-    .testimonials-column-md {
-      display: block;
+    .stat-value {
+      font-size: 2.5rem;
     }
 
-    .footer-nav {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* Thin dividers between the three figures on wider screens. */
+    .stat-item + .stat-item {
+      border-left: 1px solid var(--site-border);
     }
 
-    .footer-bottom {
+    .footer-bottom-inner {
       flex-direction: row;
+      align-items: center;
       justify-content: space-between;
     }
+
+    .compare-cell {
+      padding: 1.2rem 1.5rem;
+    }
+
+    .compare-cell-label {
+      font-size: 0.98rem;
+    }
+
+    .compare-cell-nolli {
+      font-size: 1.08rem;
+    }
+
+    .compare-cell-outsourcing {
+      font-size: 1rem;
+    }
+
+    .compare-col-heading {
+      font-size: 1.6rem;
+    }
+
   }
 
   @media (min-width: 64rem) {
@@ -2080,6 +2517,23 @@ a {
       align-items: stretch;
     }
 
+    .reveal-grid {
+      grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+      gap: 3.5rem;
+    }
+
+    /* Copy pins to the top and holds while the (taller) comparison frame
+       scrolls past, releasing once the section ends. */
+    .reveal-copy {
+      position: sticky;
+      top: 6.5rem;
+    }
+
+    .reveal-frame {
+      max-width: 42rem;
+      margin: 0;
+    }
+
     .showcase-title {
       font-size: 1.4rem;
     }
@@ -2106,35 +2560,23 @@ a {
       font-size: 2.75rem;
     }
 
-    .pricing-grid {
+    .price-card {
       grid-template-columns: 1fr 1fr;
     }
 
-    .plan-summary,
-    .included-panel {
-      padding: 2rem;
+    .price-plan {
+      padding: 2.6rem 2.4rem;
+      border-bottom: 0;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .included-panel {
-      border-top: 0;
-      border-left: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .testimonials-column-lg {
-      display: block;
-    }
-
-    .final-cta-copy h2 {
-      font-size: 3.35rem;
+    .price-features {
+      padding: 2.6rem 2.4rem;
     }
 
     .footer-inner {
       grid-template-columns: minmax(18rem, 0.95fr) 1.45fr;
       align-items: start;
-    }
-
-    .footer-bottom {
-      grid-column: 1 / -1;
     }
   }
 
@@ -2209,40 +2651,24 @@ a {
       font-size: 1.82rem;
     }
 
-    .pricing-ribbon {
-      align-items: flex-start;
-      flex-direction: column;
-    }
-
-    .plan-summary,
-    .included-panel {
-      padding: 1rem;
+    .price-plan,
+    .price-features {
+      padding: 1.5rem 1.3rem;
     }
 
     .price-row strong {
-      font-size: 2.8rem;
-    }
-
-    .final-cta-section {
-      padding: 4rem 0;
-    }
-
-    .final-cta-copy h2 {
-      font-size: 2.1rem;
-    }
-
-    .final-cta-actions {
-      align-items: stretch;
-      flex-direction: column;
-    }
-
-    .final-cta-actions .button {
-      width: 100%;
+      font-size: 3.2rem;
     }
   }
 }
 
 @keyframes logo-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes reviews-scroll {
   to {
     transform: translateX(-50%);
   }

@@ -8,6 +8,8 @@ import {
   useReducedMotion,
 } from "motion/react";
 
+import { Reveal, RevealItem } from "@/components/ui/reveal";
+
 const PROMPT_TEXT =
   "Dark slate gray roof, white stucco walls, black-framed glass windows, concrete pathway, LED lighting, and minimalist gravel landscaping with succulents.";
 
@@ -272,21 +274,21 @@ const STEPS = [
     key: "upload",
     title: "Upload what you have",
     description:
-      "Drop in a sketch, 3D model view, site photo, or SketchUp export — Nolli keeps your source idea intact for a polished render.",
+      "Sketch, model view, or site photo — Nolli keeps your idea intact.",
     Visual: UploadVisual,
   },
   {
     key: "style",
     title: "Direct the style",
     description:
-      "Choose a built-in gallery style or add a prompt for mood, material, lighting, and camera so the output matches the client brief exactly.",
+      "Pick a gallery style or prompt for mood, material, and light.",
     Visual: StyleVisual,
   },
   {
     key: "impress",
     title: "Impress your client",
     description:
-      "Generate presentation-ready renders in seconds, compare the strongest options, and share client-friendly visuals without slowing the design.",
+      "Client-ready renders in seconds, shareable straight from Nolli.",
     Visual: ResultVisual,
   },
 ] as const;
@@ -307,10 +309,14 @@ export function HowItWorksSection() {
       aria-labelledby="how-heading"
     >
       <div className="container-shell">
-        <div className="section-header section-header-center">
-          <p className="section-kicker">How it works</p>
-          <h2 id="how-heading">From source material to finished visuals.</h2>
-        </div>
+        <Reveal className="section-header section-header-center">
+          <RevealItem as="p" className="section-kicker">
+            How it works
+          </RevealItem>
+          <RevealItem as="h2" id="how-heading">
+            From source material to finished visuals.
+          </RevealItem>
+        </Reveal>
 
         <div className="how-panel">
           {STEPS.map(({ key, title, description, Visual }, index) => (

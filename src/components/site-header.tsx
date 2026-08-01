@@ -94,6 +94,7 @@ function MenuIcon({ open = false }: { open?: boolean }) {
 export function SiteHeader() {
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const lastScroll = useRef(0);
 
   // Hide on scroll down, reveal on scroll up. Driven by Lenis so it stays in
@@ -106,6 +107,9 @@ export function SiteHeader() {
       setHidden(false);
     } else if (diff > 4) {
       setHidden(true);
+      // The panel lives inside the header, so it slides up with it — but also
+      // drop the open state so a later scroll-up never re-reveals a stale menu.
+      setMenuOpen(false);
     } else if (diff < -4) {
       setHidden(false);
     }
@@ -141,7 +145,11 @@ export function SiteHeader() {
           </AnimatedButton>
         </div>
 
-        <details className="mobile-details">
+        <details
+          className="mobile-details"
+          open={menuOpen}
+          onToggle={(event) => setMenuOpen(event.currentTarget.open)}
+        >
           <summary className="mobile-menu-trigger focus-ring">
             <span className="sr-only">Toggle navigation menu</span>
             <MenuIcon />
@@ -155,6 +163,7 @@ export function SiteHeader() {
                   key={item.label}
                   href={item.href}
                   className="mobile-nav-link focus-ring"
+                  onClick={() => setMenuOpen(false)}
                 >
                   {item.label}
                 </a>

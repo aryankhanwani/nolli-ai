@@ -81,36 +81,8 @@ a {
   .page-shell {
     min-height: 100vh;
     overflow: clip;
-    /* Soft light that glows from the very top of the page and fades down
-       into the hero, plus a handful of faint blue/white blobs bleeding in
-       from the edges further down so the page doesn't read as flat black
-       all the way to the footer. All layers live on the page background so
-       nothing interrupts them at section boundaries. Kept very low-opacity
-       and off to the sides so it stays ambient, not decorative clutter. */
-    background:
-      radial-gradient(
-        78% 26rem at 50% -11rem,
-        rgba(140, 165, 255, 0.13) 0%,
-        rgba(78, 112, 240, 0.045) 32%,
-        rgba(47, 99, 255, 0.015) 50%,
-        transparent 64%
-      ),
-      radial-gradient(
-        40rem 34rem at -8% 32%,
-        rgba(69, 120, 255, 0.07) 0%,
-        transparent 62%
-      ),
-      radial-gradient(
-        36rem 30rem at 105% 58%,
-        rgba(210, 222, 255, 0.05) 0%,
-        transparent 60%
-      ),
-      radial-gradient(
-        38rem 32rem at -6% 84%,
-        rgba(47, 99, 255, 0.06) 0%,
-        transparent 62%
-      ),
-      var(--site-background);
+    /* Clean, flat background — no ambient color blobs. */
+    background: var(--site-background);
   }
 
   .container-shell {
@@ -137,54 +109,6 @@ a {
     will-change: transform;
   }
 
-  /* Blended backdrop: just a soft blur (no dark tint, so the top glow shows
-     straight through), faded out at the bottom via a mask so there's no
-     hard blur edge under the nav. */
-  .site-header::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: linear-gradient(
-      to bottom,
-      rgba(6, 7, 11, 0.82) 0%,
-      rgba(6, 7, 11, 0.5) 55%,
-      rgba(6, 7, 11, 0) 100%
-    );
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      black 0%,
-      black 68%,
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to bottom,
-      black 0%,
-      black 68%,
-      transparent 100%
-    );
-    transition:
-      background 420ms ease,
-      backdrop-filter 420ms ease,
-      -webkit-backdrop-filter 420ms ease;
-  }
-
-  /* Once scrolled, the header earns a stronger, more opaque blur so text
-     underneath never fights with the nav. */
-  .site-header-scrolled::before {
-    background: linear-gradient(
-      to bottom,
-      rgba(4, 4, 5, 0.94) 0%,
-      rgba(4, 4, 5, 0.8) 55%,
-      rgba(4, 4, 5, 0.15) 100%
-    );
-    backdrop-filter: blur(28px);
-    -webkit-backdrop-filter: blur(28px);
-  }
-
   .site-header-hidden {
     transform: translateY(-120%);
   }
@@ -205,8 +129,8 @@ a {
 
   .brand-link {
     display: flex;
-    height: 2.3rem;
-    width: 6.75rem;
+    height: 2rem;
+    width: 5.5rem;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
@@ -216,7 +140,7 @@ a {
 
   .brand-logo {
     display: block;
-    width: 6rem;
+    width: 5rem;
     height: auto;
   }
 
@@ -525,29 +449,47 @@ a {
   .hero-section {
     position: relative;
     isolation: isolate;
-    overflow: hidden;
+    /* `clip` + clip-margin lets the ambient grid bleed upward behind the
+       sticky navbar while everything else still clips to the section. */
+    overflow: clip;
+    overflow-clip-margin: 8rem;
     padding: 3.45rem 0 3.25rem;
   }
 
   .hero-ambient {
     position: absolute;
     z-index: -1;
-    inset: 0 0 auto;
-    height: min(44rem, 85vw);
-    min-height: 27rem;
-    overflow: hidden;
+    /* Spans the whole hero — bleeds up behind the navbar and runs down to
+       the bottom of the section. */
+    top: -8rem;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: visible;
     pointer-events: none;
   }
 
   .hero-grid {
     position: absolute;
     inset: 0;
-    opacity: 0.11;
+    opacity: 0.22;
     background-image:
-      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
     background-size: 4rem 4rem;
-    mask-image: linear-gradient(to bottom, black, transparent 78%);
+    /* Bright across the hero, easing off only near the very bottom edge. */
+    mask-image: linear-gradient(
+      to bottom,
+      black 0%,
+      black 82%,
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      black 0%,
+      black 82%,
+      transparent 100%
+    );
   }
 
   .hero-container {
@@ -592,10 +534,10 @@ a {
     margin-top: 2.35rem;
   }
 
-  /* The primary hero CTA earns extra size to lead the eye; the secondary
-     one borrows the how-it-works card treatment instead of a plain
-     outline so it reads as a real surface, not an afterthought. */
-  .hero-actions .button-primary {
+  /* Both hero CTAs share one size so they read as an even pair; the
+     secondary one borrows the how-it-works card treatment instead of a
+     plain outline so it reads as a real surface, not an afterthought. */
+  .hero-actions .button {
     min-height: 3.35rem;
     padding-inline: 1.85rem;
     font-size: 1.02rem;
@@ -1865,32 +1807,39 @@ a {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(0, 1fr);
     margin-top: 2.25rem;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 0;
-    background: linear-gradient(
-      45deg,
-      rgba(255, 255, 255, 0),
-      rgba(255, 255, 255, 0.01)
-    );
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    /* A quiet vertical sheen over a near-black surface — a top-lit table
+       plane rather than a flat diagonal wash. */
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.045) 0%,
+        rgba(255, 255, 255, 0.012) 22%,
+        rgba(255, 255, 255, 0) 60%
+      ),
+      linear-gradient(180deg, rgba(12, 14, 20, 0.55), rgba(8, 9, 13, 0.35));
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.06),
-      0 24px 60px rgba(0, 0, 0, 0.3);
+      inset 0 1px 0 rgba(255, 255, 255, 0.07),
+      0 24px 60px rgba(0, 0, 0, 0.32);
   }
 
   /* Full-height tinted band behind the Nolli column — the "focus" cue
-     that draws the eye without needing a checkmark. Blue-to-white, on
-     brand. */
+     that draws the eye without needing a checkmark. A soft brand gradient
+     that's brightest at the top and settles down the column, so it reads
+     premium and subtle instead of a hard diagonal fill. */
   .compare-highlight {
     position: relative;
     z-index: 0;
     background: linear-gradient(
-      165deg,
-      rgba(255, 255, 255, 0.1) 0%,
-      rgba(140, 165, 255, 0.14) 40%,
-      rgba(47, 99, 255, 0.16) 100%
+      180deg,
+      rgba(124, 152, 255, 0.2) 0%,
+      rgba(78, 108, 236, 0.12) 42%,
+      rgba(47, 88, 224, 0.06) 100%
     );
-    border-right: 1px solid rgba(180, 197, 255, 0.28);
-    border-left: 1px solid rgba(180, 197, 255, 0.28);
+    border-right: 1px solid rgba(160, 184, 255, 0.2);
+    border-left: 1px solid rgba(160, 184, 255, 0.2);
+    box-shadow: inset 0 1px 0 rgba(190, 208, 255, 0.22);
   }
 
   .compare-cell {
@@ -1909,6 +1858,8 @@ a {
   .compare-cell-head {
     border-top: 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    justify-content: center;
+    align-items: center;
   }
 
   /* Cursor-follow glow on every cell in the table — --mx/--my are set

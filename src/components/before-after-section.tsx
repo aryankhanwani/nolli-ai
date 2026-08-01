@@ -20,6 +20,26 @@ function DragHandleIcon() {
   );
 }
 
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M3.5 8.4l2.7 2.7L12.6 4.8"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+const REVEAL_POINTS = [
+  "Keeps your exact lines, proportions, and layout intact",
+  "Photoreal materials, lighting, and shadows in one pass",
+  "Ready to present in seconds — no re-drawing required",
+];
+
 export function BeforeAfterSection() {
   const [value, setValue] = useState(50);
 
@@ -39,6 +59,24 @@ export function BeforeAfterSection() {
           </RevealItem>
           <RevealItem as="p" className="section-subtext">
             Drag the slider — same house, seconds apart.
+          </RevealItem>
+
+          <RevealItem as="ul" className="reveal-points">
+            {REVEAL_POINTS.map((point) => (
+              <li key={point}>
+                <span className="reveal-point-check">
+                  <CheckIcon />
+                </span>
+                {point}
+              </li>
+            ))}
+          </RevealItem>
+
+          <RevealItem className="reveal-hint">
+            <span className="reveal-hint-grip">
+              <DragHandleIcon />
+            </span>
+            Drag to reveal the render
           </RevealItem>
         </Reveal>
 

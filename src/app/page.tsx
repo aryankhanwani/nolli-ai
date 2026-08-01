@@ -231,8 +231,8 @@ export default function Home() {
         <StatsBand />
         <HowItWorksSection />
         <FeatureShowcaseSection />
-        <BeforeAfterSection />
         <ComparisonSection />
+        <BeforeAfterSection />
         <TestimonialsSection />
         <PricingSection />
       </main>

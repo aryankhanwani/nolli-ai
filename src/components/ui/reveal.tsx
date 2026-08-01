@@ -24,6 +24,7 @@ const revealTags = {
   h3: motion.h3,
   p: motion.p,
   span: motion.span,
+  ul: motion.ul,
 };
 
 /**

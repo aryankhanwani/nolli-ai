@@ -4,9 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLenis } from "lenis/react";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { AnimatedButton } from "@/components/ui/animated-button";
+import { MenuIcon, type MenuIconHandle } from "@/components/ui/menu-icon";
 
 const navigation = [
   { label: "How it works", href: "#how-it-works" },
@@ -64,38 +65,22 @@ function Wordmark() {
   );
 }
 
-function MenuIcon({ open = false }: { open?: boolean }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 20"
-      className={`size-5 ${open ? "menu-icon-open" : "menu-icon-closed"}`}
-      fill="none"
-    >
-      {open ? (
-        <path
-          d="m5 5 10 10M15 5 5 15"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-      ) : (
-        <path
-          d="M3 6.25h14M3 13.75h14"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-      )}
-    </svg>
-  );
-}
-
 export function SiteHeader() {
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const lastScroll = useRef(0);
+  const menuIconRef = useRef<MenuIconHandle>(null);
+
+  // Morph the hamburger into an X (and back) whenever the menu opens/closes,
+  // regardless of what drove the state change (tap or scroll auto-close).
+  useEffect(() => {
+    if (menuOpen) {
+      menuIconRef.current?.startAnimation();
+    } else {
+      menuIconRef.current?.stopAnimation();
+    }
+  }, [menuOpen]);
 
   // Hide on scroll down, reveal on scroll up. Driven by Lenis so it stays in
   // sync with the smooth-scroll position rather than the native scrollY.
@@ -152,8 +137,7 @@ export function SiteHeader() {
         >
           <summary className="mobile-menu-trigger focus-ring">
             <span className="sr-only">Toggle navigation menu</span>
-            <MenuIcon />
-            <MenuIcon open />
+            <MenuIcon ref={menuIconRef} size={22} className="menu-icon" />
           </summary>
 
           <div className="mobile-panel">

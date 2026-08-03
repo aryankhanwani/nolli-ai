@@ -3016,12 +3016,21 @@ a {
 
   @media (max-width: 39.99rem) {
     .site-header {
-      padding-top: 0.55rem;
+      padding-top: 1.1rem;
     }
 
     .site-header .header-inner {
       height: 3.6rem;
       padding-inline: 0.55rem;
+    }
+
+    /* The scrolled glass bar overshoots the content edges by 1rem for breathing
+       room on desktop — but on phones the header is only 1rem (one gutter) from
+       the screen, so that overshoot made the pill sit flush against both edges.
+       Pull it back so the bar keeps a clear margin from the screen edges. */
+    .site-header-scrolled .header-inner::before {
+      left: -0.25rem;
+      right: -0.25rem;
     }
 
     .hero-section {
@@ -3092,6 +3101,50 @@ a {
 
     .price-row strong {
       font-size: 3.2rem;
+    }
+
+    /* Comparison table on phones: fit all three columns on one screen with no
+       horizontal scroll. Drop the min-width that forced the scroll wrapper,
+       keep the panel inside the normal gutter (no edge-bleed), hide the
+       tick/cross marks, and tighten type + padding so the text columns fit. */
+    .compare-scroll {
+      overflow-x: visible;
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+
+    .compare-panel {
+      min-width: 0;
+    }
+
+    .compare-mark {
+      display: none;
+    }
+
+    /* Marks are gone, so the headings no longer need to clear the mark rail. */
+    .compare-cell-head.compare-cell-nolli .compare-col-heading,
+    .compare-cell-head.compare-cell-outsourcing .compare-col-heading {
+      margin-left: 0;
+    }
+
+    .compare-cell {
+      padding: 0.7rem 0.5rem;
+    }
+
+    .compare-cell-label {
+      font-size: 0.74rem;
+    }
+
+    .compare-cell-nolli {
+      font-size: 0.78rem;
+    }
+
+    .compare-cell-outsourcing {
+      font-size: 0.74rem;
+    }
+
+    .compare-col-heading {
+      font-size: 0.92rem;
     }
   }
 }

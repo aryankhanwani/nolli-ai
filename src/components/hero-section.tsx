@@ -1,5 +1,6 @@
 import { CtaButtons } from "@/components/ui/cta-buttons";
 import { HeroGrid } from "@/components/ui/hero-grid";
+import { HlsVideo } from "@/components/ui/hls-video";
 import { Reveal, RevealItem, RevealMedia } from "@/components/ui/reveal";
 
 export function HeroSection() {
@@ -37,18 +38,12 @@ export function HeroSection() {
           <div className="hero-video-glow" aria-hidden="true" />
           <div className="hero-video-frame">
             <div className="hero-video-stage">
-              <video
+              <HlsVideo
                 className="hero-video"
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
+                src="/hls/hero-video-compressed/master.m3u8"
+                fallbackSrc="/hero-video-compressed.mp4"
                 aria-label="Nolli turning a sketch into a photorealistic architectural render"
-              >
-                <source src="/hero-video-compressed.mp4" type="video/mp4" />
-                Your browser does not support the video element.
-              </video>
+              />
             </div>
           </div>
         </RevealMedia>

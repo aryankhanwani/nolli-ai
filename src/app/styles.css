@@ -379,8 +379,19 @@ a {
 
   .button-outline {
     color: #e4e6ed;
-    border-color: rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.035);
+    border-color: rgba(255, 255, 255, 0.14);
+    /* Glassmorphism to match the navbar: translucent fill + backdrop blur so
+       whatever sits behind it (the hero grid, page content) shows through
+       softened, with a faint top highlight for the frosted-glass edge. */
+    background: rgba(255, 255, 255, 0.06);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .button-outline:hover {
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.1);
   }
 
   .skip-link {
@@ -769,15 +780,28 @@ a {
     font-size: 1.02rem;
   }
 
+  /* Frosted glass over the hero grid — a subtle blue wash on top of the
+     translucent fill, letting the animated grid blur through behind it. */
   .hero-actions .button-outline {
-    border-color: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.12);
     background:
       radial-gradient(
         120% 120% at 50% 0%,
-        rgba(124, 154, 255, 0.08),
+        rgba(124, 154, 255, 0.14),
         transparent 60%
       ),
-      #0d0f14;
+      rgba(255, 255, 255, 0.06);
+  }
+
+  .hero-actions .button-outline:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    background:
+      radial-gradient(
+        120% 120% at 50% 0%,
+        rgba(124, 154, 255, 0.2),
+        transparent 60%
+      ),
+      rgba(255, 255, 255, 0.1);
   }
 
   /* Small reassurance line under the CTA, with breathing room before the
@@ -2027,10 +2051,33 @@ a {
      .how-panel, but flat-cornered for a table feel. Cells are placed on
      explicit grid lines from React (gridColumn / gridRow) so the Nolli
      highlight can span every row without fighting CSS auto-placement. */
+  /* Horizontal scroll safety net for narrow phones. The negative margin +
+     matching padding let the table bleed to the screen edges while scrolling,
+     so it never looks boxed-in. Fades to a normal block once it fits. */
+  .compare-scroll {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    margin-inline: calc(-1 * var(--page-gutter));
+    padding-inline: var(--page-gutter);
+  }
+
+  .compare-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
   .compare-panel {
+    /* Shared mark geometry — the leading tick/cross size and its gap to the
+       value text. The heading indent reuses these so it aligns to the text.
+       Compact on phones (below) so the three columns fit; roomier from 40rem. */
+    --mark-size: 1.05rem;
+    --mark-gap: 0.4rem;
     position: relative;
+    /* Keeps the columns readable; the wrapper scrolls when the screen is
+       narrower than this. Cleared once there's room (40rem+). */
+    min-width: 30rem;
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr);
     margin-top: 2.25rem;
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -2063,9 +2110,15 @@ a {
       rgba(78, 108, 236, 0.12) 42%,
       rgba(47, 88, 224, 0.06) 100%
     );
-    border-right: 1px solid rgba(160, 184, 255, 0.2);
-    border-left: 1px solid rgba(160, 184, 255, 0.2);
-    box-shadow: inset 0 1px 0 rgba(190, 208, 255, 0.22);
+    /* A defined outline around the whole Nolli column so it reads as the
+       featured pick — brighter brand-blue border, soft rounding and an outer
+       glow lifting it off the table plane. */
+    border: 1px solid rgba(160, 184, 255, 0.4);
+    /* border-radius: 12px; */
+    box-shadow:
+      inset 0 1px 0 rgba(190, 208, 255, 0.28),
+      0 0 0 1px rgba(124, 152, 255, 0.12),
+      0 14px 34px rgba(47, 88, 224, 0.2);
   }
 
   .compare-cell {
@@ -2076,16 +2129,19 @@ a {
     flex-direction: column;
     justify-content: center;
     gap: 0.2rem;
-    padding: 0.85rem 0.95rem;
+    padding: 0.8rem 0.7rem;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
     line-height: 1.4;
   }
 
+  /* Every header sits on the same left edge as its column's values below —
+     the standard table convention. Headings, labels and values all share one
+     left rail; only the verdict marks break to the right. */
   .compare-cell-head {
     border-top: 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     justify-content: center;
-    align-items: center;
+    align-items: flex-start;
   }
 
   /* Cursor-follow glow on every cell in the table — --mx/--my are set
@@ -2131,6 +2187,65 @@ a {
     color: #8b8f9a;
     font-size: 0.88rem;
     font-weight: 500;
+  }
+
+  /* Value cells: a leading verdict mark, then the value text. The marks line
+     up as a clean vertical rail down each column — a run of green ticks on the
+     Nolli side reads instantly as "the winner". */
+  .compare-cell-nolli:not(.compare-cell-head),
+  .compare-cell-outsourcing:not(.compare-cell-head) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--mark-gap);
+    text-align: left;
+  }
+
+  .compare-value-text {
+    min-width: 0;
+  }
+
+  /* Push the value-column headings past the mark rail so each heading lines up
+     with the value text beneath it, not with the ticks. */
+  .compare-cell-head.compare-cell-nolli .compare-col-heading,
+  .compare-cell-head.compare-cell-outsourcing .compare-col-heading {
+    margin-left: calc(var(--mark-size) + var(--mark-gap));
+  }
+
+  /* The verdict marks: a green tick for Nolli, a muted cross for
+     outsourcing. Rendered as pill badges so the table scans like a scorecard.
+     Size + gap are shared so the heading indent stays in lockstep with them. */
+  .compare-mark {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: var(--mark-size);
+    height: var(--mark-size);
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    transition: transform 180ms var(--ease-out);
+  }
+
+  .compare-mark svg {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  .compare-mark-yes {
+    color: #58e6b0;
+    background: rgba(69, 210, 160, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(88, 230, 176, 0.3);
+  }
+
+  .compare-mark-no {
+    color: #ff8a8a;
+    background: rgba(255, 120, 120, 0.1);
+    box-shadow: inset 0 0 0 1px rgba(255, 138, 138, 0.22);
+  }
+
+  .compare-cell-nolli:hover .compare-mark-yes,
+  .compare-cell-outsourcing:hover .compare-mark-no {
+    transform: scale(1.12);
   }
 
   .compare-col-heading {
@@ -2760,6 +2875,17 @@ a {
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
+    }
+
+    .compare-panel {
+      --mark-size: 1.35rem;
+      --mark-gap: 0.6rem;
+      min-width: 0;
+    }
+
+    .compare-scroll {
+      margin-inline: 0;
+      padding-inline: 0;
     }
 
     .compare-cell {

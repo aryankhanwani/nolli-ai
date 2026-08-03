@@ -52,6 +52,33 @@ const COMPARE_ROWS: CompareRow[] = [
 // Header sits on row line 1; each data row claims the next line down.
 const HEADER_ROW = 1;
 
+function CheckMark() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M3.6 8.3 6.6 11.2 12.4 5"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function CrossMark() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M5 5l6 6M11 5l-6 6"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function ComparisonSection() {
   // Same cursor-follow glow used on the how-it-works cards.
   const handleMove = (event: MouseEvent<HTMLDivElement>) => {
@@ -64,6 +91,19 @@ export function ComparisonSection() {
   const cell = (col: number, row: number): CSSProperties => ({
     gridColumn: col,
     gridRow: row,
+  });
+
+  // Marks pop in one row at a time as the table scrolls into view.
+  const markMotion = (index: number) => ({
+    initial: { scale: 0, opacity: 0 },
+    whileInView: { scale: 1, opacity: 1 },
+    viewport: { once: true, amount: 0.6 },
+    transition: {
+      delay: 0.2 + index * 0.06,
+      type: "spring" as const,
+      stiffness: 420,
+      damping: 20,
+    },
   });
 
   return (
@@ -85,6 +125,10 @@ export function ComparisonSection() {
           </RevealItem>
         </Reveal>
 
+        {/* On phones the three text columns can't fit; the panel keeps a
+            comfortable min-width and the wrapper scrolls horizontally instead
+            of clipping. On tablet/desktop it fits and never scrolls. */}
+        <div className="compare-scroll">
         <motion.div
           className="compare-panel"
           initial={{ opacity: 0, y: 24 }}
@@ -139,19 +183,34 @@ export function ComparisonSection() {
                   style={cell(2, line)}
                   onMouseMove={handleMove}
                 >
-                  {row.nolli}
+                  <motion.span
+                    className="compare-mark compare-mark-yes"
+                    aria-hidden="true"
+                    {...markMotion(index)}
+                  >
+                    <CheckMark />
+                  </motion.span>
+                  <span className="compare-value-text">{row.nolli}</span>
                 </div>
                 <div
                   className="compare-cell compare-cell-outsourcing"
                   style={cell(3, line)}
                   onMouseMove={handleMove}
                 >
-                  {row.outsourcing}
+                  <motion.span
+                    className="compare-mark compare-mark-no"
+                    aria-hidden="true"
+                    {...markMotion(index)}
+                  >
+                    <CrossMark />
+                  </motion.span>
+                  <span className="compare-value-text">{row.outsourcing}</span>
                 </div>
               </div>
             );
           })}
         </motion.div>
+        </div>
       </div>
     </section>
   );

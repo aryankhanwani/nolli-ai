@@ -18,23 +18,23 @@ const FEATURES: Feature[] = [
     title: "30 Seconds. Not 7 Days",
     description:
       "From sketch to client-ready render in about thirty seconds — the work that used to take a week, done before the meeting starts.",
-    video: "/nolli-architecture.mp4",
+    video: "/vid-1.mp4",
   },
   {
     title: "Unmatched Realism",
     description: "Renders so realistic, clients approve on the first show.",
-    video: "/hero-video-compressed.mp4",
+    video: "/vid-2.mp4",
   },
   {
     title: "Perfect for Interiors",
     description:
       "Create precise, detailed interior visualizations in any style.",
-    video: "/anystyle.mp4",
+    video: "/vid-3.mp4",
   },
   {
     title: "Your Vision. Not a Template",
     description: "Design anything, just the way you want.",
-    video: "/nolli-architecture.mp4",
+    video: "/vid-4.mp4",
   },
   {
     title: "Dozens of Built-in Styles",

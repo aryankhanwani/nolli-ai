@@ -1,12 +1,11 @@
 import { CtaButtons } from "@/components/ui/cta-buttons";
+import { HeroGrid } from "@/components/ui/hero-grid";
 import { Reveal, RevealItem, RevealMedia } from "@/components/ui/reveal";
 
 export function HeroSection() {
   return (
     <section className="hero-section" aria-labelledby="hero-heading">
-      <div className="hero-ambient" aria-hidden="true">
-        <div className="hero-grid" />
-      </div>
+      <HeroGrid />
 
       <div className="container-shell hero-container">
         <Reveal className="hero-content" amount={0.6}>

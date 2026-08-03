@@ -649,6 +649,12 @@ a {
   }
 
   .hero-ambient {
+    /* Cursor spotlight state, updated by HeroGrid. Declared here so the
+       glow layer inherits them — declaring them on the glow itself would
+       shadow the JS-set values. */
+    --grid-x: 50%;
+    --grid-y: 30%;
+    --grid-active: 0;
     position: absolute;
     z-index: -1;
     /* Spans the whole hero — bleeds up behind the navbar and runs down to
@@ -682,6 +688,34 @@ a {
       black 82%,
       transparent 100%
     );
+  }
+
+  /* Cursor spotlight: a brighter copy of the grid, revealed only through a
+     soft radial mask centered on the pointer. The JS in HeroGrid writes
+     --grid-x / --grid-y (pointer position) and --grid-active (0/1 fade). */
+  .hero-grid-glow {
+    opacity: var(--grid-active);
+    background-image:
+      linear-gradient(rgba(190, 214, 255, 1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(190, 214, 255, 1) 1px, transparent 1px);
+    /* The bottom fade lives on the parent grid layer; here the radial spotlight
+       is the mask, so only cells near the cursor light up. */
+    mask-image: radial-gradient(
+      circle 260px at var(--grid-x) var(--grid-y),
+      black 0%,
+      black 30%,
+      rgba(0, 0, 0, 0.4) 60%,
+      transparent 80%
+    );
+    -webkit-mask-image: radial-gradient(
+      circle 260px at var(--grid-x) var(--grid-y),
+      black 0%,
+      black 30%,
+      rgba(0, 0, 0, 0.4) 60%,
+      transparent 80%
+    );
+    transition: opacity 0.4s ease;
+    filter: drop-shadow(0 0 6px rgba(140, 180, 255, 0.5));
   }
 
   .hero-container {

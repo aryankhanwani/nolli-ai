@@ -83,7 +83,9 @@ export function SiteHeader() {
   }, [menuOpen]);
 
   // Hide on scroll down, reveal on scroll up. Driven by Lenis so it stays in
-  // sync with the smooth-scroll position rather than the native scrollY.
+  // sync with the smooth-scroll position rather than the native scrollY. We also
+  // track whether the page has scrolled so the glass background can expand to
+  // fill the full bar.
   useLenis(({ scroll }) => {
     const diff = scroll - lastScroll.current;
     lastScroll.current = scroll;
@@ -92,8 +94,7 @@ export function SiteHeader() {
       setHidden(false);
     } else if (diff > 4) {
       setHidden(true);
-      // The panel lives inside the header, so it slides up with it — but also
-      // drop the open state so a later scroll-up never re-reveals a stale menu.
+      // Drop the open state so a later scroll-up never re-reveals a stale menu.
       setMenuOpen(false);
     } else if (diff < -4) {
       setHidden(false);

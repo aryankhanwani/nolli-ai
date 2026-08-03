@@ -21,7 +21,7 @@ const planIncludes = [
   "3–5 second render speed",
 ];
 
-const footerGroups = [
+const footerGroups: { title: string; links: { label: string; href: string }[] }[] = [
   {
     title: "Product",
     links: [
@@ -194,7 +194,7 @@ function SiteFooter() {
               <ul>
                 {group.links.map((link) => (
                   <li key={link.label}>
-                    <Link href={link.href} className="focus-ring">
+                    <Link href={link.href} className="footer-nav-link focus-ring">
                       {link.label}
                     </Link>
                   </li>
@@ -205,15 +205,28 @@ function SiteFooter() {
         </nav>
       </div>
 
+      {/* Oversized wordmark rising from the base edge — the closing beat.
+          Split per-letter so each glyph lifts and glows on hover. */}
+      <div className="footer-wordmark container-shell" aria-hidden="true">
+        {"Nolli".split("").map((letter, index) => (
+          <span key={index} className="footer-wordmark-letter">
+            {letter}
+          </span>
+        ))}
+      </div>
+
       <div className="footer-bottom">
         <div className="container-shell footer-bottom-inner">
-          <p>© 2026 Nolli. All rights reserved.</p>
+          <p>© 2026 Nolli · AI rendering for architects & designers</p>
           <div className="footer-legal">
-            <Link href="/privacy" className="focus-ring">
-              Privacy
+            <Link href="/sign-in" className="focus-ring">
+              Sign in
             </Link>
             <Link href="/terms" className="focus-ring">
-              Terms
+              Terms of service
+            </Link>
+            <Link href="/privacy" className="focus-ring">
+              Privacy policy
             </Link>
           </div>
         </div>

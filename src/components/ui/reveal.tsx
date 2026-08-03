@@ -17,6 +17,16 @@ const item: Variants = {
   },
 };
 
+const media: Variants = {
+  hidden: { opacity: 0, y: 30, scale: 0.985 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] },
+  },
+};
+
 const revealTags = {
   div: motion.div,
   h1: motion.h1,
@@ -51,6 +61,40 @@ export function Reveal({
       viewport={{ once: true, amount }}
       variants={container}
       transition={{ delayChildren: delay }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * Standalone media reveal — fades, slides, and gently scales a single block
+ * (e.g. the hero video) into view. Unlike `RevealItem`, it doesn't need a
+ * `Reveal` parent and animates itself, so it can replace a plain wrapper `div`
+ * without adding an extra layout node.
+ */
+export function RevealMedia({
+  children,
+  className,
+  id,
+  amount = 0.3,
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  id?: string;
+  amount?: number;
+  delay?: number;
+}) {
+  return (
+    <motion.div
+      className={className}
+      id={id}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount }}
+      variants={media}
+      transition={{ delay }}
     >
       {children}
     </motion.div>

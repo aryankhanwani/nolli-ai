@@ -1,5 +1,5 @@
 import { CtaButtons } from "@/components/ui/cta-buttons";
-import { Reveal, RevealItem } from "@/components/ui/reveal";
+import { Reveal, RevealItem, RevealMedia } from "@/components/ui/reveal";
 
 export function HeroSection() {
   return (
@@ -30,7 +30,11 @@ export function HeroSection() {
           </RevealItem>
         </Reveal>
 
-        <div id="product-film" className="hero-video-wrap">
+        <RevealMedia
+          id="product-film"
+          className="hero-video-wrap"
+          delay={0.25}
+        >
           <div className="hero-video-glow" aria-hidden="true" />
           <div className="hero-video-frame">
             <div className="hero-video-stage">
@@ -48,7 +52,7 @@ export function HeroSection() {
               </video>
             </div>
           </div>
-        </div>
+        </RevealMedia>
       </div>
     </section>
   );

@@ -114,6 +114,8 @@ a {
   }
 
   .site-header .header-inner {
+    position: relative;
+    z-index: 0;
     display: flex;
     width: min(
       calc(100% - (var(--page-gutter) + var(--page-gutter))),
@@ -123,23 +125,53 @@ a {
     height: var(--header-height);
     align-items: center;
     justify-content: space-between;
-    padding-inline: 1rem;
-    border-radius: var(--radius-control, 0.9rem);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(14, 14, 16, 0.35);
-    -webkit-backdrop-filter: blur(14px) saturate(150%);
-    backdrop-filter: blur(14px) saturate(150%);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
-    transition:
-      background-color 260ms var(--ease-out),
-      border-color 260ms var(--ease-out),
-      box-shadow 260ms var(--ease-out);
+    padding-inline: 0;
+    background: transparent;
   }
 
-  /* Deepen the frost once the page scrolls away from the top. */
-  .site-header-scrolled .header-inner {
-    border-color: rgba(255, 255, 255, 0.12);
+  /* Full-bar glass. Sits behind the header content and grows out from the
+     nav-item region to fill the whole bar as the page scrolls. */
+  .site-header .header-inner::before {
+    content: "";
+    position: absolute;
+    /* Top state: a pill-sized box centred behind the nav items, invisible until
+       the page scrolls. On scroll it expands on every side to fill the bar. */
+    top: 0.55rem;
+    bottom: 0.55rem;
+    left: 30%;
+    right: 30%;
+    z-index: -1;
+    border: 1px solid transparent;
+    border-radius: 999px;
     background: rgba(14, 14, 16, 0.6);
+    opacity: 0;
+    /* This (base) transition governs the reverse — shrinking back to the pill
+       when returning to the top. Kept slower than the expand for a gentle
+       settle. The expand pace lives on the .site-header-scrolled rule below. */
+    transition:
+      top 1300ms var(--ease-out),
+      bottom 1300ms var(--ease-out),
+      left 1300ms var(--ease-out),
+      right 1300ms var(--ease-out),
+      opacity 900ms var(--ease-out);
+  }
+
+  .site-header-scrolled .header-inner::before {
+    top: 0;
+    bottom: 0;
+    /* Overshoot the content edges slightly so the logo and CTAs keep some
+       padding from the rounded ends rather than sitting flush against them. */
+    left: -1rem;
+    right: -1rem;
+    opacity: 1;
+    /* Expand pace (forward direction). */
+    transition:
+      top 900ms var(--ease-out),
+      bottom 900ms var(--ease-out),
+      left 900ms var(--ease-out),
+      right 900ms var(--ease-out),
+      opacity 560ms var(--ease-out);
+    border-color: rgba(255, 255, 255, 0.12);
     -webkit-backdrop-filter: blur(20px) saturate(160%);
     backdrop-filter: blur(20px) saturate(160%);
     box-shadow:
@@ -171,15 +203,73 @@ a {
   }
 
   .desktop-nav {
-    gap: 1rem;
+    gap: 0.25rem;
+    padding: 0.3rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(14, 14, 16, 0.35);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+    transition:
+      background-color 640ms var(--ease-out),
+      border-color 640ms var(--ease-out),
+      box-shadow 640ms var(--ease-out);
+  }
+
+  /* Once scrolled, the standalone pill dissolves and hands its glass off to the
+     full-bar layer (.header-inner::before), which has grown to fill the bar. */
+  .site-header-scrolled .desktop-nav {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .desktop-actions {
     gap: 0.5rem;
   }
 
+  /* Entrance: header elements fade + settle down on load, staggered. */
+  @keyframes nav-item-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.7rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .brand-link {
+    animation: nav-item-in 700ms var(--ease-out) 60ms both;
+  }
+
+  .desktop-nav {
+    animation: nav-item-in 700ms var(--ease-out) 140ms both;
+  }
+
+  .desktop-actions {
+    animation: nav-item-in 700ms var(--ease-out) 220ms both;
+  }
+
+  .mobile-details {
+    animation: nav-item-in 700ms var(--ease-out) 140ms both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .brand-link,
+    .desktop-nav,
+    .desktop-actions,
+    .mobile-details {
+      animation: none;
+    }
+  }
+
   .nav-link {
-    border-radius: 0.6rem;
+    border-radius: 999px;
     padding: 0.4rem 0.85rem;
     color: var(--site-muted);
     font-size: 0.9375rem;
@@ -2409,7 +2499,7 @@ a {
     grid-template-columns: 1fr;
     gap: 2.5rem;
     padding-top: 3.5rem;
-    padding-bottom: 2.5rem;
+    padding-bottom: 3rem;
   }
 
   .footer-brand {
@@ -2448,14 +2538,15 @@ a {
 
   .footer-social-link {
     display: inline-flex;
-    width: 2.35rem;
-    height: 2.35rem;
+    width: 2.5rem;
+    height: 2.5rem;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 50%;
-    color: #c3c6d0;
-    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.7rem;
+    color: #c7cad3;
+    background: var(--site-surface-raised);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
     transition:
       color 180ms ease,
       border-color 180ms ease,
@@ -2465,8 +2556,8 @@ a {
 
   .footer-social-link:hover {
     color: #fff;
-    border-color: rgba(124, 154, 255, 0.5);
-    background: rgba(47, 99, 255, 0.18);
+    border-color: rgba(124, 154, 255, 0.55);
+    background: rgba(47, 99, 255, 0.2);
     transform: translateY(-2px);
   }
 
@@ -2478,15 +2569,20 @@ a {
   .footer-nav {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.4rem;
+    gap: 2rem 1.4rem;
+  }
+
+  .footer-link-group {
+    padding-top: 1.1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
 
   .footer-link-group h2 {
     margin: 0;
     color: #f2f4f8;
-    font-size: 0.84rem;
-    font-weight: 700;
-    letter-spacing: 0;
+    font-size: 0.98rem;
+    font-weight: 640;
+    letter-spacing: -0.01em;
   }
 
   .footer-link-group ul {
@@ -2497,16 +2593,73 @@ a {
     list-style: none;
   }
 
-  .footer-link-group a {
+  .footer-nav-link {
+    display: inline-block;
     border-radius: 0.35rem;
     color: #aeb3bf;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     line-height: 1.35;
-    transition: color 180ms ease;
+    transition:
+      color 180ms ease,
+      transform 220ms var(--ease-out);
   }
 
-  .footer-link-group a:hover {
+  .footer-nav-link:hover {
     color: var(--site-foreground);
+    transform: translateX(3px);
+  }
+
+  /* Oversized wordmark bleeding up from the bottom edge, clipped so only the
+     upper portion shows — a subtle dark-on-dark closing flourish. Centered,
+     with each letter split out so it can lift and glow on hover. */
+  .footer-wordmark {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: clamp(0.4rem, 2vw, 1.6rem);
+    /* No clip — the gradient fade below does the "rising from the edge"
+       effect, so a hovered letter's lift and glow are never sliced off. */
+    overflow: visible;
+    padding-top: 1.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .footer-wordmark-letter {
+    display: inline-block;
+    font-family: var(--font-stack-headline), Arial, sans-serif;
+    font-size: clamp(4.5rem, 15vw, 13rem);
+    font-weight: 760;
+    line-height: 0.82;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(124, 154, 255, 0.09) 52%,
+      rgba(255, 255, 255, 0) 92%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    user-select: none;
+    cursor: default;
+    transition:
+      transform 300ms var(--ease-out),
+      filter 300ms ease,
+      background 300ms ease;
+  }
+
+  .footer-wordmark-letter:hover {
+    transform: translateY(-0.06em);
+    background: linear-gradient(
+      180deg,
+      #ffffff 0%,
+      var(--brand-primary-bright) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: drop-shadow(0 0 1.4rem rgba(124, 154, 255, 0.6));
   }
 
   .footer-bottom {
@@ -2696,7 +2849,7 @@ a {
     }
 
     .footer-inner {
-      grid-template-columns: minmax(18rem, 0.95fr) 1.45fr;
+      grid-template-columns: minmax(16rem, 0.9fr) 1.4fr;
       align-items: start;
     }
   }
